@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: d605423a2e5110ce8ebb3251b56fb00f5f664d36
-- run_id: 47294494881
+- commit: 0bd4ed9da9a6037436369b7d9d47e885a156ff2c
+- run_id: 47298282567
 
 ## 版本锚点
 ~~~
@@ -10,28 +10,26 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=1
+exit=0
 exit=0
 ~~~
 ## olean 产物清单
 ~~~
+.lake/build/lib/lean/Collatz.olean
 .lake/build/lib/lean/Collatz/Basic.olean
 .lake/build/lib/lean/Collatz/Q4S2.olean
+.lake/build/lib/lean/Collatz/R1Chain.olean
 .lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-24:error: Collatz/R1Chain.lean:271:6: Unknown identifier `v2_eq_one_mod_four_helper`
-25:error: Collatz/R1Chain.lean:256:82: unsolved goals
-39:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/7] Built Collatz.Basic (265ms)
-✖ [3/7] Building Collatz.R1Chain (877ms)
-trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/R1Chain.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R1Chain.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R1Chain.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R1Chain.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R1Chain.setup.json --json
+✔ [2/7] Built Collatz.Basic (325ms)
+⚠ [3/7] Built Collatz.R1Chain (1.2s)
 warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -50,22 +48,10 @@ warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-error: Collatz/R1Chain.lean:271:6: Unknown identifier `v2_eq_one_mod_four_helper`
-error: Collatz/R1Chain.lean:256:82: unsolved goals
-s m : Nat
-hs : 1 ≤ s
-hm : IsOdd m
-hm1 : 1 ≤ m
-h3s : 3 ≤ 3 ^ s
-hprod : 3 ≤ 3 ^ s * m
-hK : 1 ≤ 3 ^ s * m - 1
-hx : 1 ≤ 3 ^ s * m
-⊢ v2 (3 ^ s * m - 1) = 1 ↔ s % 2 = 0 ∧ m % 4 = 3 ∨ s % 2 = 1 ∧ m % 4 = 1
-✔ [4/7] Built Collatz.RiseRun (1.3s)
-✔ [5/7] Built Collatz.Q4S2 (358ms)
-Some required targets logged failures:
-- Collatz.R1Chain
-error: build failed
+✔ [4/7] Built Collatz.RiseRun (1.7s)
+✔ [5/7] Built Collatz.Q4S2 (446ms)
+✔ [6/7] Built Collatz (201ms)
+Build completed successfully (7 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
