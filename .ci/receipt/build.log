@@ -1,7 +1,7 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/6] Built Collatz.Basic (349ms)
+✔ [2/6] Built Collatz.Basic (356ms)
 ✔ [3/6] Built Collatz.RiseRun (1.6s)
-✔ [4/6] Built Collatz.Q4S2 (482ms)
-✔ [5/6] Built Collatz (185ms)
+✔ [4/6] Built Collatz.Q4S2 (522ms)
+✔ [5/6] Built Collatz (219ms)
 Build completed successfully (6 jobs).
