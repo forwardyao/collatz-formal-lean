@@ -1,16 +1,23 @@
 /-
-  Collatz 形式化线 · R1 陈述 v1（零外部依赖 · 对齐版）
+  Collatz 形式化线 · R1 陈述 v1.1（零外部依赖 · CI 修正版）
   ==================================================================
   依赖：仅 Collatz.Basic（复用 v2_succ / v2_odd），不引入 Mathlib。
   对齐：leanprover/lean4 v4.35.0；lakefile.toml 未声明 Mathlib 依赖。
 
-  编译状态：**未验证**。写作环境无 Lean 工具链，本文件从未执行 lake build。
-  是否成立以 CI 回执为准，不得据本文件宣称「已形式化通过」。
+  编译状态：v1 经 CI 判红后修正为 v1.1，**尚未验证**。是否成立以 CI 回执为准。
 
   内容：
     (i)  段末链显式式        —— chain_formula / chain_odd / chain_end_even
     (ii) v₂ 与 mod 4 的等价 —— r1_v2
   刻意不含 (iii) 判别力封顶：属元层面判断，不进形式化。
+
+  v1 → v1.1 修正记录（依据 CI 报错逐条）：
+    1. 弃用 Nat.pow_pos，改自建 pow_two_pos / pow_three_pos（7 处）。
+    2. isOdd_mul 末尾 decide 多余，删除。
+    3. chain_formula 零步分支加 show，使 Aiter 0 n 显式化归为 n。
+    4. chain_odd 补前提 hs : 1 ≤ s —— 原陈述在 s = 0 时不成立。
+    5. v2_eq_zero_iff 弃用 by_contra，改 Nat.mod_lt 分类讨论。
+    6. three_pow_mod_four 两处 decide 多余，删除。
 -/
 import Collatz.Basic
 
@@ -33,11 +40,25 @@ def IsEven (n : Nat) : Prop := n % 2 = 0
 /-! ### 幂与乘积的基本事实 -/
 
 theorem one_le_pow_two (k : Nat) : 1 ≤ 2 ^ k := by
-  have h : 0 < 2 ^ k := Nat.pow_pos (by decide) k
-  omega
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      rw [Nat.pow_succ]
+      omega
 
 theorem one_le_pow_three (j : Nat) : 1 ≤ 3 ^ j := by
-  have h : 0 < 3 ^ j := Nat.pow_pos (by decide) j
+  induction j with
+  | zero => simp
+  | succ j ih =>
+      rw [Nat.pow_succ]
+      omega
+
+theorem pow_two_pos (k : Nat) : 0 < 2 ^ k := by
+  have h := one_le_pow_two k
+  omega
+
+theorem pow_three_pos (j : Nat) : 0 < 3 ^ j := by
+  have h := one_le_pow_three j
   omega
 
 /-- k ≥ 1 时把 2^k 拆出一个因子 2。 -/
@@ -61,7 +82,6 @@ theorem isEven_pow_two {k : Nat} (h : 1 ≤ k) : IsEven (2 ^ k) := by
 theorem isOdd_mul {a b : Nat} (ha : IsOdd a) (hb : IsOdd b) : IsOdd (a * b) := by
   unfold IsOdd at *
   rw [Nat.mul_mod, ha, hb]
-  decide
 
 theorem isOdd_pow_three (s : Nat) : IsOdd (3 ^ s) := by
   induction s with
@@ -95,8 +115,8 @@ theorem A_chain_step {s m j : Nat} (hj : j < s) (hm : 1 ≤ m) :
   have hk : 1 ≤ s - j := by omega
   have hp : 2 ^ (s - j) = 2 * 2 ^ (s - j - 1) := pow_two_eq_two_mul hk
   have ht : 1 ≤ 3 ^ j * 2 ^ (s - j - 1) * m := by
-    have h3 : 0 < 3 ^ j := Nat.pow_pos (by decide) j
-    have h2 : 0 < 2 ^ (s - j - 1) := Nat.pow_pos (by decide) (s - j - 1)
+    have h3 : 0 < 3 ^ j := pow_three_pos j
+    have h2 : 0 < 2 ^ (s - j - 1) := pow_two_pos (s - j - 1)
     have hm0 : 0 < m := by omega
     have hpos : 0 < 3 ^ j * 2 ^ (s - j - 1) * m := Nat.mul_pos (Nat.mul_pos h3 h2) hm0
     omega
@@ -117,6 +137,7 @@ theorem chain_formula {n s m : Nat} (hm : 1 ≤ m) (hn : n = 2 ^ s * m - 1) :
   induction j with
   | zero =>
       intro _
+      show n = 3 ^ 0 * 2 ^ (s - 0) * m - 1
       rw [hn]
       simp
   | succ j ih =>
@@ -127,8 +148,8 @@ theorem chain_formula {n s m : Nat} (hm : 1 ≤ m) (hn : n = 2 ^ s * m - 1) :
       rw [ih hj']
       exact A_chain_step hjs hm
 
-/-- (i) 段内（j ≤ s−1）每一项为奇数。 -/
-theorem chain_odd {s m j : Nat} (hj : j ≤ s - 1) (hm : 1 ≤ m) :
+/-- (i) 段内（j ≤ s−1）每一项为奇数。需 s ≥ 1，s = 0 时结论不成立。 -/
+theorem chain_odd {s m j : Nat} (hs : 1 ≤ s) (hj : j ≤ s - 1) (hm : 1 ≤ m) :
     IsOdd (3 ^ j * 2 ^ (s - j) * m - 1) := by
   have hk : 1 ≤ s - j := by omega
   have he2 : IsEven (2 ^ (s - j)) := isEven_pow_two hk
@@ -136,8 +157,8 @@ theorem chain_odd {s m j : Nat} (hj : j ≤ s - 1) (hm : 1 ≤ m) :
   have heq : 3 ^ j * 2 ^ (s - j) * m = 2 ^ (s - j) * (3 ^ j * m) := by ac_rfl
   have he : IsEven (3 ^ j * 2 ^ (s - j) * m) := by rw [heq]; exact he0
   have hpos : 1 ≤ 3 ^ j * 2 ^ (s - j) * m := by
-    have h3 : 0 < 3 ^ j := Nat.pow_pos (by decide) j
-    have h2 : 0 < 2 ^ (s - j) := Nat.pow_pos (by decide) (s - j)
+    have h3 : 0 < 3 ^ j := pow_three_pos j
+    have h2 : 0 < 2 ^ (s - j) := pow_two_pos (s - j)
     have hm0 : 0 < m := by omega
     have hp : 0 < 3 ^ j * 2 ^ (s - j) * m := Nat.mul_pos (Nat.mul_pos h3 h2) hm0
     omega
@@ -149,7 +170,7 @@ theorem chain_end_even {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
   have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
   have hodd : IsOdd (3 ^ s * m) := isOdd_mul (isOdd_pow_three s) hm
   have hpos : 1 ≤ 3 ^ s * m := by
-    have h3 : 0 < 3 ^ s := Nat.pow_pos (by decide) s
+    have h3 : 0 < 3 ^ s := pow_three_pos s
     have hm0 : 0 < m := by omega
     have hp : 0 < 3 ^ s * m := Nat.mul_pos h3 hm0
     omega
@@ -170,12 +191,14 @@ theorem v2_pos_of_isEven {n : Nat} (hn : 1 ≤ n) (he : IsEven n) : 0 < v2 n := 
 theorem v2_eq_zero_iff {n : Nat} (hn : 1 ≤ n) : v2 n = 0 ↔ IsOdd n := by
   constructor
   · intro hz
-    by_contra ho
-    have he : IsEven n := by
-      unfold IsEven IsOdd at *
+    unfold IsOdd
+    have hlt : n % 2 < 2 := Nat.mod_lt n (by decide : (0 : Nat) < 2)
+    have hcases : n % 2 = 0 ∨ n % 2 = 1 := by omega
+    rcases hcases with h0 | h1
+    · have he : IsEven n := h0
+      have hpos := v2_pos_of_isEven hn he
       omega
-    have hpos := v2_pos_of_isEven hn he
-    omega
+    · exact h1
   · intro ho
     exact v2_odd ho
 
@@ -209,11 +232,9 @@ theorem three_pow_mod_four (s : Nat) : 3 ^ s % 4 = 1 + 2 * (s % 2) := by
       by_cases hs : s % 2 = 0
       · have hs1 : (s + 1) % 2 = 1 := by omega
         rw [hs, hs1]
-        decide
       · have hs1 : s % 2 = 1 := by omega
         have hs2 : (s + 1) % 2 = 0 := by omega
         rw [hs1, hs2]
-        decide
 
 /-- 3^s·m（m 奇）模 4 为 3 的充要条件。 -/
 theorem three_pow_mul_mod_four {s m : Nat} (hm : IsOdd m) :
@@ -247,7 +268,7 @@ theorem r1_v2 {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
     omega
   have hK : 1 ≤ 3 ^ s * m - 1 := by omega
   have hx : 1 ≤ 3 ^ s * m := by omega
-  rw [v2_eq_one_iff_mod_four hK, sub_one_mod_four hx]
+  rw [v2_eq_one_mod_four_helper hK]
   exact three_pow_mul_mod_four hm
 
 end R1
