@@ -268,8 +268,7 @@ theorem r1_v2 {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
     omega
   have hK : 1 ≤ 3 ^ s * m - 1 := by omega
   have hx : 1 ≤ 3 ^ s * m := by omega
-  rw [v2_eq_one_mod_four_helper hK]
-  exact three_pow_mul_mod_four hm
+  exact (v2_eq_one_iff_mod_four hK).trans ((sub_one_mod_four hx).trans (three_pow_mul_mod_four hm))
 
 end R1
 end Collatz
