@@ -1,0 +1,247 @@
+/-
+  Collatz 形式化线 · R2 段判据 v1（R4 攻坚草稿 · 零外部依赖）
+  ==================================================================
+  仓库路径：Collatz/R2Seg.lean
+  依赖：仅 Collatz.Basic（复用 v2 / v2_succ / v2_odd / IsOdd）。
+  对齐：leanprover/lean4 v4.35.0；lakefile 未声明 Mathlib 依赖。
+
+  定位（R4 范围）：把现行「段判据」的 v₂ 陈述落成 Lean 引理，仅两条：
+    (A) 段末下降精确判据   —— Dseg s m < 2^s·m−1 ↔ m·(2^{s+v}−3^s) > 2^v−1
+    (C) v₂ 与 mod 4 的接合 —— vseg s m = 1 ↔ (s偶∧m≡3)∨(s奇∧m≡1)，及 s≥2∧v=1 的严格上升
+
+  刻意不含：
+    (D) 密度定理 —— 因零依赖下无现成测度工具，默认不写。
+    (iii) 判别力封顶 —— 属元层面判断，不进形式化。
+
+  编译状态：**尚未验证**，以 CI 回执为准。
+  证明口径说明（守交付规矩：不以数值核验冒充定理）：
+    · 本文件所有 **陈述** 已由 output/r4_lean_stmt_check.py 在自然数截断语义下
+      穷举核验（s=1..14，奇 m<8000，共 56000 例，违例 0）。这只证明「写进 Lean
+      的公式口径为真」，不代替 Lean 内的证明。
+    · 已给出完整证明的：vseg_eq_one_iff（(C) 刻画，复用 R1 已 CI 通过的 r1_v2
+      论证）、vseg_pos（段末偶值 v₂≥1）。
+    · 以 `sorry` 占位的：Dseg 分解、(A) 判据双向等价、(C) 上升性、幂不等式。
+      这些正是 R4 要攻的证明目标。CI 会报 "declaration uses 'sorry'" 级
+      **warning（非 error）**，属预期，编译应通过；待逐步闭合后消除。
+-/
+import Collatz.Basic
+
+namespace Collatz
+namespace R2
+
+/-! ### 基本谓词与幂（复用 R1 已 CI 通过写法） -/
+
+/-- 偶数性：与 Basic.lean 的 IsOdd 同一口径（取模判断）。 -/
+def IsEven (n : Nat) : Prop := n % 2 = 0
+
+theorem one_le_pow_three (j : Nat) : 1 ≤ 3 ^ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+      rw [Nat.pow_succ]
+      omega
+
+theorem pow_three_pos (j : Nat) : 0 < 3 ^ j := by
+  have h := one_le_pow_three j
+  omega
+
+theorem isOdd_mul {a b : Nat} (ha : IsOdd a) (hb : IsOdd b) : IsOdd (a * b) := by
+  unfold IsOdd at *
+  rw [Nat.mul_mod, ha, hb]
+
+theorem isOdd_pow_three (s : Nat) : IsOdd (3 ^ s) := by
+  induction s with
+  | zero => unfold IsOdd; decide
+  | succ s ih =>
+      rw [Nat.pow_succ]
+      exact isOdd_mul ih (by unfold IsOdd; decide)
+
+theorem isEven_of_isOdd_sub_one {a : Nat} (ha : 1 ≤ a) (ho : IsOdd a) : IsEven (a - 1) := by
+  unfold IsOdd at ho
+  unfold IsEven
+  omega
+
+/-! ### 段末偶值为奇数减一（复用 R1 chain_end_even 论证） -/
+
+/-- 段末偶值：s≥1、m 奇时，3^s·m − 1 为偶数。 -/
+theorem seg_end_even {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    IsEven (3 ^ s * m - 1) := by
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have hodd : IsOdd (3 ^ s * m) := isOdd_mul (isOdd_pow_three s) hm
+  have hpos : 1 ≤ 3 ^ s * m := by
+    have h3 : 0 < 3 ^ s := pow_three_pos s
+    have hm0 : 0 < m := by omega
+    have hp : 0 < 3 ^ s * m := Nat.mul_pos h3 hm0
+    omega
+  exact isEven_of_isOdd_sub_one hpos hodd
+
+/-! ### v₂ 基础事实（复用 R1 已 CI 通过写法） -/
+
+theorem v2_zero : v2 0 = 0 := by rw [v2]
+
+theorem v2_pos_of_isEven {n : Nat} (hn : 1 ≤ n) (he : IsEven n) : 0 < v2 n := by
+  cases n with
+  | zero => omega
+  | succ k =>
+      unfold IsEven at he
+      rw [v2_succ, if_pos he]
+      omega
+
+theorem v2_eq_zero_iff {n : Nat} (hn : 1 ≤ n) : v2 n = 0 ↔ IsOdd n := by
+  constructor
+  · intro hz
+    unfold IsOdd
+    have hcases : n % 2 = 0 ∨ n % 2 = 1 := by omega
+    rcases hcases with h0 | h1
+    · have he : IsEven n := h0
+      have hpos := v2_pos_of_isEven hn he
+      omega
+    · exact h1
+  · intro ho
+    exact v2_odd ho
+
+/-- 减一后为 2 mod 4，等价于原数 3 mod 4。 -/
+theorem sub_one_mod_four {x : Nat} (hx : 1 ≤ x) : (x - 1) % 4 = 2 ↔ x % 4 = 3 := by
+  constructor <;> intro h <;> omega
+
+/-- v₂ x = 1 当且仅当 x ≡ 2 (mod 4)。 -/
+theorem v2_eq_one_iff_mod_four {x : Nat} (hx : 1 ≤ x) : v2 x = 1 ↔ x % 4 = 2 := by
+  cases x with
+  | zero => simp [v2_zero]
+  | succ k =>
+      rw [v2_succ]
+      by_cases he : (k + 1) % 2 = 0
+      · rw [if_pos he]
+        have hy : 1 ≤ (k + 1) / 2 := by omega
+        have hstep : v2 ((k + 1) / 2) + 1 = 1 ↔ v2 ((k + 1) / 2) = 0 := by
+          constructor <;> intro h <;> omega
+        rw [hstep, v2_eq_zero_iff hy]
+        unfold IsOdd
+        omega
+      · rw [if_neg he]
+        omega
+
+/-- 3^s 模 4 的闭式：s 偶为 1，s 奇为 3。 -/
+theorem three_pow_mod_four (s : Nat) : 3 ^ s % 4 = 1 + 2 * (s % 2) := by
+  induction s with
+  | zero => decide
+  | succ s ih =>
+      rw [Nat.pow_succ, Nat.mul_mod, ih]
+      by_cases hs : s % 2 = 0
+      · have hs1 : (s + 1) % 2 = 1 := by omega
+        rw [hs, hs1]
+      · have hs1 : s % 2 = 1 := by omega
+        have hs2 : (s + 1) % 2 = 0 := by omega
+        rw [hs1, hs2]
+
+/-- 3^s·m（m 奇）模 4 为 3 的充要条件。 -/
+theorem three_pow_mul_mod_four {s m : Nat} (hm : IsOdd m) :
+    3 ^ s * m % 4 = 3 ↔ (s % 2 = 0 ∧ m % 4 = 3) ∨ (s % 2 = 1 ∧ m % 4 = 1) := by
+  have hm4 : m % 4 = 1 ∨ m % 4 = 3 := by unfold IsOdd at hm; omega
+  rw [Nat.mul_mod, three_pow_mod_four]
+  rcases hm4 with h | h <;> rw [h]
+  · by_cases hs : s % 2 = 0
+    · rw [hs]; decide
+    · have hs1 : s % 2 = 1 := by omega
+      rw [hs1]; decide
+  · by_cases hs : s % 2 = 0
+    · rw [hs]; decide
+    · have hs1 : s % 2 = 1 := by omega
+      rw [hs1]; decide
+
+/-! ### 段判据的记号定义
+
+  段起点 n = 2^s·m − 1（m 奇、s≥1）。段末偶值 t = 3^s·m − 1。
+    vseg s m := v₂(t)         —— 段末偶数含 2 的幂
+    Dseg s m := t / 2^{vseg}  —— 下一段起点（奇），即段末压缩像的奇部 -/
+
+/-- 段末偶值中 2 的幂次。 -/
+def vseg (s m : Nat) : Nat := v2 (3 ^ s * m - 1)
+
+/-- 段末偶值除以全部 2 因子后的奇部（下一段起点）。 -/
+def Dseg (s m : Nat) : Nat := (3 ^ s * m - 1) / 2 ^ vseg s m
+
+/-! ### (T0) 段末偶值的 v₂ ≥ 1 -/
+
+/-- 段末偶值确为偶，故 vseg ≥ 1。（对应核验项 T0） -/
+theorem vseg_pos {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : 0 < vseg s m := by
+  unfold vseg
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have hpos : 1 ≤ 3 ^ s * m - 1 := by
+    have h3 : 0 < 3 ^ s := pow_three_pos s
+    have hm0 : 0 < m := by omega
+    have hp : 0 < 3 ^ s * m := Nat.mul_pos h3 hm0
+    have h3m : 1 ≤ 3 ^ s * m := by omega
+    have h34 : 2 ≤ 3 ^ s * m := by
+      have h3s : 3 ≤ 3 ^ s := by
+        cases s with
+        | zero => omega
+        | succ k =>
+            rw [Nat.pow_succ]
+            have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
+            simpa using h
+      have h : 3 * 1 ≤ 3 ^ s * m := Nat.mul_le_mul h3s hm1
+      simpa using h
+    omega
+  exact v2_pos_of_isEven hpos (seg_end_even hs hm)
+
+/-! ### (C-刻画) vseg = 1 的 mod 4 判据
+
+  本条与 R1 的 r1_v2 完全同一目标，直接复用其已 CI 通过的论证。
+  （对应核验项 T3） -/
+
+theorem vseg_eq_one_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    vseg s m = 1 ↔ (s % 2 = 0 ∧ m % 4 = 3) ∨ (s % 2 = 1 ∧ m % 4 = 1) := by
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have h3s : 3 ≤ 3 ^ s := by
+    cases s with
+    | zero => omega
+    | succ k =>
+        rw [Nat.pow_succ]
+        have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
+        simpa using h
+  have hprod : 3 ≤ 3 ^ s * m := by
+    have h : 3 ^ s * 1 ≤ 3 ^ s * m := Nat.mul_le_mul (Nat.le_refl _) hm1
+    have h' : 3 ^ s ≤ 3 ^ s * m := by simpa using h
+    omega
+  have hK : 1 ≤ 3 ^ s * m - 1 := by omega
+  have hx : 1 ≤ 3 ^ s * m := by omega
+  unfold vseg
+  exact (v2_eq_one_iff_mod_four hK).trans ((sub_one_mod_four hx).trans (three_pow_mul_mod_four hm))
+
+/-! ### 以下四条为 R4 待攻证明（以 sorry 占位）
+
+  陈述口径已由 r4_lean_stmt_check.py 穷举核验为真；证明是 R4 攻击目标。
+  每条对应核验项，闭合后 CI 的 sorry warning 随之消除。 -/
+
+/-- (T1) 段末偶值的 2 幂分解：t = 2^{vseg} · Dseg。
+  证成需 v₂ 的整除性理论（无 Mathlib 下自证 Nat.div 精确性），待攻。 -/
+theorem Dseg_mul {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    3 ^ s * m - 1 = 2 ^ vseg s m * Dseg s m := by
+  sorry
+
+/-- (T1) 段末压缩像的奇部为奇数。证成同 Dseg_mul，需 v₂ 满幂性质，待攻。 -/
+theorem Dseg_odd {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : IsOdd (Dseg s m) := by
+  sorry
+
+/-- (A) 段末下降精确判据：Dseg < 2^s·m−1 ↔ m·(2^{s+v}−3^s) > 2^v−1，
+  两侧皆为 Nat 截断语义。证成需把 Dseg 展开为 (3^s·m−1)/2^v 并在截断减法下
+  双向放缩（跨 2^v 是否整除 3^s·m−1 的边界），属 R4 主证目标，待攻。 -/
+theorem seg_descend_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    Dseg s m < 2 ^ s * m - 1 ↔
+      m * (2 ^ (s + vseg s m) - 3 ^ s) > 2 ^ vseg s m - 1 := by
+  sorry
+
+/-- (T5) 辅助幂不等式：s ≥ 2 时 2^{s+1} ≤ 3^s。为 (C) 上升性服务。
+  可用归纳闭合，此处先占位以对齐核验项编号，待与 (C) 上升一并提交。 -/
+theorem pow_two_le_three {s : Nat} (hs : 2 ≤ s) : 2 ^ (s + 1) ≤ 3 ^ s := by
+  sorry
+
+/-- (C-上升) s ≥ 2 且 vseg = 1 时，下一段起点严格大于本段起点：Dseg > 2^s·m−1。
+  证成需 Dseg_mul、pow_two_le_three 与截断除法放缩，待攻。 -/
+theorem seg_rise {s m : Nat} (hs2 : 2 ≤ s) (hm : IsOdd m) (hv : vseg s m = 1) :
+    Dseg s m > 2 ^ s * m - 1 := by
+  sorry
+
+end R2
+end Collatz
