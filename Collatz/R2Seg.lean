@@ -272,6 +272,49 @@ theorem pow_v2_mul_div_self (n : Nat) : n = 2 ^ v2 n * (n / 2 ^ v2 n) := by
   rw [Nat.mul_comm]
   exact Nat.div_mul_cancel (dvd_pow_v2 n)
 
+/-- 2 的正幂至少为 1。 -/
+theorem one_le_pow_two (j : Nat) : 1 ≤ 2 ^ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+      rw [Nat.pow_succ]
+      omega
+
+/-- 有界版：n < 2^k 时，n 除尽其 2 幂因子后 v₂ 归零（即奇部为奇数）。 -/
+theorem v2_div_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → v2 (n / 2 ^ v2 n) = 0 := by
+  induction k with
+  | zero =>
+      intro n h
+      rw [Nat.pow_zero] at h
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero, Nat.div_one, v2_zero]
+      | succ p => omega
+  | succ k ih =>
+      intro n hn
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero, Nat.div_one, v2_zero]
+      | succ p =>
+          rw [v2_succ]
+          by_cases he : (p + 1) % 2 = 0
+          · rw [if_pos he]
+            have hlt : (p + 1) / 2 < 2 ^ k := by
+              rw [Nat.pow_succ] at hn
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            have hmul : 2 * 2 ^ v2 ((p + 1) / 2) = 2 ^ (v2 ((p + 1) / 2) + 1) := by
+              rw [Nat.pow_succ, Nat.mul_comm]
+            rw [← hmul, ← Nat.div_div_eq_div_mul]
+            exact ih ((p + 1) / 2) hlt
+          · rw [if_neg he, Nat.pow_zero, Nat.div_one]
+            exact v2_odd (by unfold IsOdd; omega)
+
+/-- 去界：任意 n，其奇部 v₂ 归零。 -/
+theorem v2_div_pow_v2 (n : Nat) : v2 (n / 2 ^ v2 n) = 0 :=
+  v2_div_pow_v2_aux (k := n + 1) n (by
+    rw [Nat.pow_succ]
+    have h := lt_two_pow n
+    omega)
+
 /-- (T1) 段末偶值的 2 幂分解：t = 2^{vseg} · Dseg。
   证成需 v₂ 的整除性理论（无 Mathlib 下自证 Nat.div 精确性），待攻。 -/
 theorem Dseg_mul {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
@@ -279,10 +322,35 @@ theorem Dseg_mul {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
   unfold Dseg vseg
   exact pow_v2_mul_div_self _
 
-
-/-- (T1) 段末压缩像的奇部为奇数。证成同 Dseg_mul，需 v₂ 满幂性质，待攻。 -/
+/-- (T2) 段末压缩像的奇部为奇数：t = 2^{vseg}·Dseg 且 t 已除尽 2 因子。 -/
 theorem Dseg_odd {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : IsOdd (Dseg s m) := by
-  sorry
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have h3s : 3 ≤ 3 ^ s := by
+    cases s with
+    | zero => omega
+    | succ k =>
+        rw [Nat.pow_succ]
+        have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
+        simpa using h
+  have ht1 : 1 ≤ 3 ^ s * m - 1 := by
+    have h : 3 * 1 ≤ 3 ^ s * m := Nat.mul_le_mul h3s hm1
+    have h3 : 3 ≤ 3 ^ s * m := by simpa using h
+    omega
+  unfold Dseg vseg
+  set q := (3 ^ s * m - 1) / 2 ^ v2 (3 ^ s * m - 1) with hq
+  have hdec : 3 ^ s * m - 1 = 2 ^ v2 (3 ^ s * m - 1) * q := by
+    rw [hq]
+    exact pow_v2_mul_div_self _
+  have hq1 : 1 ≤ q := by
+    by_cases h0 : q = 0
+    · exfalso
+      rw [h0, Nat.mul_zero] at hdec
+      omega
+    · omega
+  have hvq : v2 q = 0 := by
+    rw [hq]
+    exact v2_div_pow_v2 (3 ^ s * m - 1)
+  exact (v2_eq_zero_iff hq1).mp hvq
 
 /-- (A) 段末下降精确判据：Dseg < 2^s·m−1 ↔ m·(2^{s+v}−3^s) > 2^v−1，
   两侧皆为 Nat 截断语义。证成需把 Dseg 展开为 (3^s·m−1)/2^v 并在截断减法下
