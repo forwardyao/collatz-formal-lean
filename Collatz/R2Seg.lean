@@ -214,11 +214,71 @@ theorem vseg_eq_one_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
   陈述口径已由 r4_lean_stmt_check.py 穷举核验为真；证明是 R4 攻击目标。
   每条对应核验项，闭合后 CI 的 sorry warning 随之消除。 -/
 
+/-! ### T1 前置辅助：2^(v₂ n) 恰好整除 n（零 Mathlib）
+
+  只用 v2_succ、Nat.div_add_mod、Nat.pow_succ 与 omega。
+  先证「有界版」再去掉界，避免使用强归纳原则（Lean Core 里该原则名称不稳）。 -/
+
+/-- 任意 n 满足 n < 2^n。 -/
+theorem lt_two_pow : ∀ n : Nat, n < 2 ^ n := by
+  intro n
+  induction n with
+  | zero => decide
+  | succ k ih =>
+      rw [Nat.pow_succ]
+      have h2 : k * 2 < 2 ^ k * 2 := Nat.mul_lt_mul_of_pos_right ih (by omega)
+      have h3 : k + 1 ≤ k * 2 := by omega
+      omega
+
+/-- n < 2^k 时，2^(v₂ n) ∣ n。对 k 做普通归纳，递归只在 n↦n/2 上下降。 -/
+theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
+  induction k with
+  | zero =>
+      intro n h
+      rw [Nat.pow_zero] at h
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero]; exact Nat.one_dvd 0
+      | succ p => omega
+  | succ k ih =>
+      intro n hn
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero]; exact Nat.one_dvd 0
+      | succ p =>
+          rw [v2_succ]
+          by_cases he : (p + 1) % 2 = 0
+          · rw [if_pos he]
+            have hlt : (p + 1) / 2 < 2 ^ k := by
+              rw [Nat.pow_succ] at hn
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            rcases ih ((p + 1) / 2) hlt with ⟨c, hc⟩
+            have h2 : 2 * ((p + 1) / 2) = p + 1 := by
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            rw [Nat.pow_succ]
+            exact ⟨c, by rw [← Nat.mul_assoc, ← hc, ← h2]⟩
+          · rw [if_neg he, Nat.pow_zero]
+            exact Nat.one_dvd _
+
+/-- 2^(v₂ n) ∣ n，界由 n < 2^n 提供。 -/
+theorem dvd_pow_v2 (n : Nat) : 2 ^ v2 n ∣ n :=
+  dvd_pow_v2_aux (k := n + 1) n (by
+    rw [Nat.pow_succ]
+    have h := lt_two_pow n
+    omega)
+
+/-- 精确分解：n = 2^(v₂ n) · (n / 2^(v₂ n))。n = 0 时两边皆 0，故无需前提。 -/
+theorem pow_v2_mul_div_self (n : Nat) : n = 2 ^ v2 n * (n / 2 ^ v2 n) := by
+  rw [Nat.mul_comm]
+  exact Nat.div_mul_cancel (dvd_pow_v2 n)
+
 /-- (T1) 段末偶值的 2 幂分解：t = 2^{vseg} · Dseg。
   证成需 v₂ 的整除性理论（无 Mathlib 下自证 Nat.div 精确性），待攻。 -/
 theorem Dseg_mul {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
     3 ^ s * m - 1 = 2 ^ vseg s m * Dseg s m := by
-  sorry
+  unfold Dseg vseg
+  exact pow_v2_mul_div_self _
+
 
 /-- (T1) 段末压缩像的奇部为奇数。证成同 Dseg_mul，需 v₂ 满幂性质，待攻。 -/
 theorem Dseg_odd {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : IsOdd (Dseg s m) := by
