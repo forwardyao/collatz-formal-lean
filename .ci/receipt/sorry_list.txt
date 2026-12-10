@@ -1,4 +1,3 @@
-Collatz/R2Seg.lean:221:  sorry
-Collatz/R2Seg.lean:225:  sorry
-Collatz/R2Seg.lean:233:  sorry
-Collatz/R2Seg.lean:259:  sorry
+Collatz/R2Seg.lean:285:  sorry
+Collatz/R2Seg.lean:293:  sorry
+Collatz/R2Seg.lean:319:  sorry
