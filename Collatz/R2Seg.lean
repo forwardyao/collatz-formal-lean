@@ -235,7 +235,22 @@ theorem seg_descend_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
 /-- (T5) 辅助幂不等式：s ≥ 2 时 2^{s+1} ≤ 3^s。为 (C) 上升性服务。
   可用归纳闭合，此处先占位以对齐核验项编号，待与 (C) 上升一并提交。 -/
 theorem pow_two_le_three {s : Nat} (hs : 2 ≤ s) : 2 ^ (s + 1) ≤ 3 ^ s := by
-  sorry
+  have step : ∀ a b : Nat, 2 ^ a ≤ 3 ^ b → 2 ^ (a + 1) ≤ 3 ^ (b + 1) := by
+    intro a b h
+    rw [Nat.pow_succ, Nat.pow_succ]
+    exact Nat.mul_le_mul h (by omega : (2 : Nat) ≤ 3)
+  revert hs
+  induction s with
+  | zero => intro h; omega
+  | succ k ih =>
+      intro h
+      cases k with
+      | zero => omega
+      | succ k1 =>
+          cases k1 with
+          | zero => decide
+          | succ k2 =>
+              exact step _ _ (ih (by omega : 2 ≤ k2 + 1 + 1))
 
 /-- (C-上升) s ≥ 2 且 vseg = 1 时，下一段起点严格大于本段起点：Dseg > 2^s·m−1。
   证成需 Dseg_mul、pow_two_le_three 与截断除法放缩，待攻。 -/
