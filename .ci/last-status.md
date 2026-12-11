@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: c9c1c518ad0ae44e6fcad32e0263680c2a1743db
-- run_id: 48706652753
+- commit: 27d8f221608df037ab99eebbed64ff3163541a6a
+- run_id: 48717282967
 
 ## 版本锚点
 ~~~
@@ -10,69 +10,70 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=0
-exit=0
+exit=1
+exit=1
 ~~~
 ## olean 产物清单
 ~~~
-.lake/build/lib/lean/Collatz.olean
-.lake/build/lib/lean/Collatz/Basic.olean
-.lake/build/lib/lean/Collatz/Q4S2.olean
-.lake/build/lib/lean/Collatz/R1Chain.olean
-.lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
+23:error: Collatz/Basic.lean:230:6: Type mismatch: After simplification, term
+29:error: Collatz/Basic.lean:277:36: omega could not prove the goal:
+39:error: Collatz/Basic.lean:306:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+58:error: Collatz/Basic.lean:320:2: Type mismatch
+74:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-info: collatz: no previous manifest, creating one from scratch
-info: toolchain not updated; already up-to-date
-✔ [2/7] Built Collatz.Basic (352ms)
-⚠ [3/7] Built Collatz.R1Chain (1.7s)
-warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hs
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Collatz/R1Chain.lean:188:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Collatz/Basic.lean:296:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/R1Chain.lean:216:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+error: Collatz/Basic.lean:306:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n * (?m * ?k)
+in the target expression
+  p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
 
-Hint: Replace the deprecated name:
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+k : Nat
+ih : ∀ (n : Nat), n < 2 ^ k → 2 ^ v2 n ∣ n
+p : Nat
+hn : p + 1 < 2 ^ (k + 1)
+he : (p + 1) % 2 = 0
+hlt : (p + 1) / 2 < 2 ^ k
+c : Nat
+hc : (p + 1) / 2 = 2 ^ v2 ((p + 1) / 2) * c
+h2 : 2 * ((p + 1) / 2) = p + 1
+⊢ p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
+warning: Collatz/Basic.lean:307:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✔ [4/7] Built Collatz.RiseRun (2.2s)
-✔ [5/7] Built Collatz.Q4S2 (540ms)
-✔ [6/7] Built Collatz (214ms)
-Build completed successfully (7 jobs).
+error: Collatz/Basic.lean:320:2: Type mismatch
+  Nat.div_mul_cancel (dvd_pow_v2 n)
+has type
+  n / 2 ^ v2 n * 2 ^ v2 n = n
+but is expected to have type
+  n = n / 2 ^ v2 n * 2 ^ v2 n
+warning: Collatz/Basic.lean:346:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Collatz/Basic.lean:355:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Some required targets logged failures:
+- Collatz.Basic
+error: build failed
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
+1:Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## test.log 尾部 60 行
 ~~~
-"H1 ok: 20000 odds, no counterexample"
-"H2 ok: 20000 odds, no counterexample"
-"H3 ok: 3000 odds x all rise steps"
-[(1, 0, 1),
- (2, 1, 5),
- (3, 2, 17),
- (4, 3, 53),
- (5, 4, 161),
- (6, 5, 485),
- (7, 6, 1457),
- (8, 7, 4373),
- (9, 8, 13121),
- (10, 9, 39365),
- (11, 10, 118097),
- (12, 11, 354293)]
+Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## sorry 清单（应 7 处）
 ~~~

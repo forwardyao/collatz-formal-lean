@@ -1,26 +1,74 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/7] Built Collatz.Basic (352ms)
-⚠ [3/7] Built Collatz.R1Chain (1.7s)
-warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
+✖ [2/7] Building Collatz.Basic (760ms)
+trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/Basic.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.setup.json --json
+warning: Collatz/Basic.lean:113:34: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
   [apply] _hs
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: Collatz/R1Chain.lean:188:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Collatz/Basic.lean:133:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/R1Chain.lean:216:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Collatz/Basic.lean:160:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Collatz/Basic.lean:167:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✔ [4/7] Built Collatz.RiseRun (2.2s)
-✔ [5/7] Built Collatz.Q4S2 (540ms)
-✔ [6/7] Built Collatz (214ms)
-Build completed successfully (7 jobs).
+error: Collatz/Basic.lean:230:6: Type mismatch: After simplification, term
+  h
+ has type
+  3 ≤ 3 ^ s * m
+but is expected to have type
+  2 ≤ 3 ^ s * m
+error: Collatz/Basic.lean:277:36: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+  a ≥ 1
+where
+ a := ↑2 ^ k
+warning: Collatz/Basic.lean:296:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+error: Collatz/Basic.lean:306:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?n * (?m * ?k)
+in the target expression
+  p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
+
+k : Nat
+ih : ∀ (n : Nat), n < 2 ^ k → 2 ^ v2 n ∣ n
+p : Nat
+hn : p + 1 < 2 ^ (k + 1)
+he : (p + 1) % 2 = 0
+hlt : (p + 1) / 2 < 2 ^ k
+c : Nat
+hc : (p + 1) / 2 = 2 ^ v2 ((p + 1) / 2) * c
+h2 : 2 * ((p + 1) / 2) = p + 1
+⊢ p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
+warning: Collatz/Basic.lean:307:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+error: Collatz/Basic.lean:320:2: Type mismatch
+  Nat.div_mul_cancel (dvd_pow_v2 n)
+has type
+  n / 2 ^ v2 n * 2 ^ v2 n = n
+but is expected to have type
+  n = n / 2 ^ v2 n * 2 ^ v2 n
+warning: Collatz/Basic.lean:346:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Collatz/Basic.lean:355:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Some required targets logged failures:
+- Collatz.Basic
+error: build failed
