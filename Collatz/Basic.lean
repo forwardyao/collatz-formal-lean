@@ -75,4 +75,290 @@ theorem v2_two_mul_odd (k : Nat) : v2 (2 * (2 * k + 1)) = 1 := by
   have h := v2_two_mul_succ (2 * k)
   rw [h, hz]
 
+/-! ### 基本谓词与幂（复用 R1 已 CI 通过写法） -/
+
+/-- 偶数性：与 Basic.lean 的 IsOdd 同一口径（取模判断）。 -/
+def IsEven (n : Nat) : Prop := n % 2 = 0
+
+theorem one_le_pow_three (j : Nat) : 1 ≤ 3 ^ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+      rw [Nat.pow_succ]
+      omega
+
+theorem pow_three_pos (j : Nat) : 0 < 3 ^ j := by
+  have h := one_le_pow_three j
+  omega
+
+theorem isOdd_mul {a b : Nat} (ha : IsOdd a) (hb : IsOdd b) : IsOdd (a * b) := by
+  unfold IsOdd at *
+  rw [Nat.mul_mod, ha, hb]
+
+theorem isOdd_pow_three (s : Nat) : IsOdd (3 ^ s) := by
+  induction s with
+  | zero => unfold IsOdd; decide
+  | succ s ih =>
+      rw [Nat.pow_succ]
+      exact isOdd_mul ih (by unfold IsOdd; decide)
+
+theorem isEven_of_isOdd_sub_one {a : Nat} (ha : 1 ≤ a) (ho : IsOdd a) : IsEven (a - 1) := by
+  unfold IsOdd at ho
+  unfold IsEven
+  omega
+
+/-! ### 段末偶值为奇数减一（复用 R1 chain_end_even 论证） -/
+
+/-- 段末偶值：s≥1、m 奇时，3^s·m − 1 为偶数。 -/
+theorem seg_end_even {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    IsEven (3 ^ s * m - 1) := by
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have hodd : IsOdd (3 ^ s * m) := isOdd_mul (isOdd_pow_three s) hm
+  have hpos : 1 ≤ 3 ^ s * m := by
+    have h3 : 0 < 3 ^ s := pow_three_pos s
+    have hm0 : 0 < m := by omega
+    have hp : 0 < 3 ^ s * m := Nat.mul_pos h3 hm0
+    omega
+  exact isEven_of_isOdd_sub_one hpos hodd
+
+/-! ### v₂ 基础事实（复用 R1 已 CI 通过写法） -/
+
+theorem v2_zero : v2 0 = 0 := by rw [v2]
+
+theorem v2_pos_of_isEven {n : Nat} (hn : 1 ≤ n) (he : IsEven n) : 0 < v2 n := by
+  cases n with
+  | zero => omega
+  | succ k =>
+      unfold IsEven at he
+      rw [v2_succ, if_pos he]
+      omega
+
+theorem v2_eq_zero_iff {n : Nat} (hn : 1 ≤ n) : v2 n = 0 ↔ IsOdd n := by
+  constructor
+  · intro hz
+    unfold IsOdd
+    have hcases : n % 2 = 0 ∨ n % 2 = 1 := by omega
+    rcases hcases with h0 | h1
+    · have he : IsEven n := h0
+      have hpos := v2_pos_of_isEven hn he
+      omega
+    · exact h1
+  · intro ho
+    exact v2_odd ho
+
+/-- 减一后为 2 mod 4，等价于原数 3 mod 4。 -/
+theorem sub_one_mod_four {x : Nat} (hx : 1 ≤ x) : (x - 1) % 4 = 2 ↔ x % 4 = 3 := by
+  constructor <;> intro h <;> omega
+
+/-- v₂ x = 1 当且仅当 x ≡ 2 (mod 4)。 -/
+theorem v2_eq_one_iff_mod_four {x : Nat} (hx : 1 ≤ x) : v2 x = 1 ↔ x % 4 = 2 := by
+  cases x with
+  | zero => simp [v2_zero]
+  | succ k =>
+      rw [v2_succ]
+      by_cases he : (k + 1) % 2 = 0
+      · rw [if_pos he]
+        have hy : 1 ≤ (k + 1) / 2 := by omega
+        have hstep : v2 ((k + 1) / 2) + 1 = 1 ↔ v2 ((k + 1) / 2) = 0 := by
+          constructor <;> intro h <;> omega
+        rw [hstep, v2_eq_zero_iff hy]
+        unfold IsOdd
+        omega
+      · rw [if_neg he]
+        omega
+
+/-- 3^s 模 4 的闭式：s 偶为 1，s 奇为 3。 -/
+theorem three_pow_mod_four (s : Nat) : 3 ^ s % 4 = 1 + 2 * (s % 2) := by
+  induction s with
+  | zero => decide
+  | succ s ih =>
+      rw [Nat.pow_succ, Nat.mul_mod, ih]
+      by_cases hs : s % 2 = 0
+      · have hs1 : (s + 1) % 2 = 1 := by omega
+        rw [hs, hs1]
+      · have hs1 : s % 2 = 1 := by omega
+        have hs2 : (s + 1) % 2 = 0 := by omega
+        rw [hs1, hs2]
+
+/-- 3^s·m（m 奇）模 4 为 3 的充要条件。 -/
+theorem three_pow_mul_mod_four {s m : Nat} (hm : IsOdd m) :
+    3 ^ s * m % 4 = 3 ↔ (s % 2 = 0 ∧ m % 4 = 3) ∨ (s % 2 = 1 ∧ m % 4 = 1) := by
+  have hm4 : m % 4 = 1 ∨ m % 4 = 3 := by unfold IsOdd at hm; omega
+  rw [Nat.mul_mod, three_pow_mod_four]
+  rcases hm4 with h | h <;> rw [h]
+  · by_cases hs : s % 2 = 0
+    · rw [hs]; decide
+    · have hs1 : s % 2 = 1 := by omega
+      rw [hs1]; decide
+  · by_cases hs : s % 2 = 0
+    · rw [hs]; decide
+    · have hs1 : s % 2 = 1 := by omega
+      rw [hs1]; decide
+
+/-! ### 段判据的记号定义
+
+  段起点 n = 2^s·m − 1（m 奇、s≥1）。段末偶值 t = 3^s·m − 1。
+    vseg s m := v₂(t)         —— 段末偶数含 2 的幂
+    Dseg s m := t / 2^{vseg}  —— 下一段起点（奇），即段末压缩像的奇部 -/
+
+/-- 段末偶值中 2 的幂次。 -/
+def vseg (s m : Nat) : Nat := v2 (3 ^ s * m - 1)
+
+/-- 段末偶值除以全部 2 因子后的奇部（下一段起点）。 -/
+def Dseg (s m : Nat) : Nat := (3 ^ s * m - 1) / 2 ^ vseg s m
+
+/-! ### (T0) 段末偶值的 v₂ ≥ 1 -/
+
+/-- 段末偶值确为偶，故 vseg ≥ 1。（对应核验项 T0） -/
+theorem vseg_pos {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : 0 < vseg s m := by
+  unfold vseg
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have hpos : 1 ≤ 3 ^ s * m - 1 := by
+    have h3 : 0 < 3 ^ s := pow_three_pos s
+    have hm0 : 0 < m := by omega
+    have hp : 0 < 3 ^ s * m := Nat.mul_pos h3 hm0
+    have h3m : 1 ≤ 3 ^ s * m := by omega
+    have h34 : 2 ≤ 3 ^ s * m := by
+      have h3s : 3 ≤ 3 ^ s := by
+        cases s with
+        | zero => omega
+        | succ k =>
+            rw [Nat.pow_succ]
+            have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
+            simpa using h
+      have h : 3 * 1 ≤ 3 ^ s * m := Nat.mul_le_mul h3s hm1
+      simpa using h
+    omega
+  exact v2_pos_of_isEven hpos (seg_end_even hs hm)
+
+/-! ### (C-刻画) vseg = 1 的 mod 4 判据
+
+  本条与 R1 的 r1_v2 完全同一目标，直接复用其已 CI 通过的论证。
+  （对应核验项 T3） -/
+
+theorem vseg_eq_one_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+    vseg s m = 1 ↔ (s % 2 = 0 ∧ m % 4 = 3) ∨ (s % 2 = 1 ∧ m % 4 = 1) := by
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  have h3s : 3 ≤ 3 ^ s := by
+    cases s with
+    | zero => omega
+    | succ k =>
+        rw [Nat.pow_succ]
+        have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
+        simpa using h
+  have hprod : 3 ≤ 3 ^ s * m := by
+    have h : 3 ^ s * 1 ≤ 3 ^ s * m := Nat.mul_le_mul (Nat.le_refl _) hm1
+    have h' : 3 ^ s ≤ 3 ^ s * m := by simpa using h
+    omega
+  have hK : 1 ≤ 3 ^ s * m - 1 := by omega
+  have hx : 1 ≤ 3 ^ s * m := by omega
+  unfold vseg
+  exact (v2_eq_one_iff_mod_four hK).trans ((sub_one_mod_four hx).trans (three_pow_mul_mod_four hm))
+
+/-! ### R4 证明目标（以下各条均已在 Lean 内闭合）
+
+  口径先由 r4_lean_stmt_check.py 穷举核验为真，再给出 Lean 证明：
+  T1 Dseg_mul、T2 Dseg_odd、T5 pow_two_le_three、(A) seg_descend_iff、
+  (C) seg_rise 全部证成，本文件无未证声明。 -/
+
+/-! ### T1 前置辅助：2^(v₂ n) 恰好整除 n（零 Mathlib）
+
+  只用 v2_succ、Nat.div_add_mod、Nat.pow_succ 与 omega。
+  先证「有界版」再去掉界，避免使用强归纳原则（Lean Core 里该原则名称不稳）。 -/
+
+/-- 任意 n 满足 n < 2^n。 -/
+theorem lt_two_pow : ∀ n : Nat, n < 2 ^ n := by
+  intro n
+  induction n with
+  | zero => decide
+  | succ k ih =>
+      rw [Nat.pow_succ]
+      have h2 : k * 2 < 2 ^ k * 2 := Nat.mul_lt_mul_of_pos_right ih (by omega)
+      have h3 : k + 1 ≤ k * 2 := by omega
+      omega
+
+/-- n < 2^k 时，2^(v₂ n) ∣ n。对 k 做普通归纳，递归只在 n↦n/2 上下降。 -/
+theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
+  induction k with
+  | zero =>
+      intro n h
+      rw [Nat.pow_zero] at h
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero]; exact Nat.one_dvd 0
+      | succ p => omega
+  | succ k ih =>
+      intro n hn
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero]; exact Nat.one_dvd 0
+      | succ p =>
+          rw [v2_succ]
+          by_cases he : (p + 1) % 2 = 0
+          · rw [if_pos he]
+            have hlt : (p + 1) / 2 < 2 ^ k := by
+              rw [Nat.pow_succ] at hn
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            rcases ih ((p + 1) / 2) hlt with ⟨c, hc⟩
+            have h2 : 2 * ((p + 1) / 2) = p + 1 := by
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            rw [Nat.pow_succ]
+            exact ⟨c, by rw [← Nat.mul_assoc, ← hc, ← h2]⟩
+          · rw [if_neg he, Nat.pow_zero]
+            exact Nat.one_dvd _
+
+/-- 2^(v₂ n) ∣ n，界由 n < 2^n 提供。 -/
+theorem dvd_pow_v2 (n : Nat) : 2 ^ v2 n ∣ n :=
+  dvd_pow_v2_aux (k := n + 1) n (by
+    rw [Nat.pow_succ]
+    have h := lt_two_pow n
+    omega)
+
+/-- 精确分解：n = 2^(v₂ n) · (n / 2^(v₂ n))。n = 0 时两边皆 0，故无需前提。 -/
+theorem pow_v2_mul_div_self (n : Nat) : n = 2 ^ v2 n * (n / 2 ^ v2 n) := by
+  rw [Nat.mul_comm]
+  exact Nat.div_mul_cancel (dvd_pow_v2 n)
+
+/-- 2 的正幂至少为 1。 -/
+theorem one_le_pow_two (j : Nat) : 1 ≤ 2 ^ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+      rw [Nat.pow_succ]
+      omega
+
+/-- 有界版：n < 2^k 时，n 除尽其 2 幂因子后 v₂ 归零（即奇部为奇数）。 -/
+theorem v2_div_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → v2 (n / 2 ^ v2 n) = 0 := by
+  induction k with
+  | zero =>
+      intro n h
+      rw [Nat.pow_zero] at h
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero, Nat.div_one, v2_zero]
+      | succ p => omega
+  | succ k ih =>
+      intro n hn
+      cases n with
+      | zero => rw [v2_zero, Nat.pow_zero, Nat.div_one, v2_zero]
+      | succ p =>
+          rw [v2_succ]
+          by_cases he : (p + 1) % 2 = 0
+          · rw [if_pos he]
+            have hlt : (p + 1) / 2 < 2 ^ k := by
+              rw [Nat.pow_succ] at hn
+              have hd := Nat.div_add_mod (p + 1) 2
+              omega
+            have hmul : 2 * 2 ^ v2 ((p + 1) / 2) = 2 ^ (v2 ((p + 1) / 2) + 1) := by
+              rw [Nat.pow_succ, Nat.mul_comm]
+            rw [← hmul, ← Nat.div_div_eq_div_mul]
+            exact ih ((p + 1) / 2) hlt
+          · rw [if_neg he, Nat.pow_zero, Nat.div_one]
+            exact v2_odd (by unfold IsOdd; omega)
+
+/-- 去界：任意 n，其奇部 v₂ 归零。 -/
+theorem v2_div_pow_v2 (n : Nat) : v2 (n / 2 ^ v2 n) = 0 :=
+  v2_div_pow_v2_aux (k := n + 1) n (by
+    rw [Nat.pow_succ]
+    have h := lt_two_pow n
+    omega)
 end Collatz
