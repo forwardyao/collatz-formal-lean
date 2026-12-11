@@ -358,7 +358,65 @@ theorem Dseg_odd {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : IsOdd (Dseg s m) :=
 theorem seg_descend_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
     Dseg s m < 2 ^ s * m - 1 ↔
       m * (2 ^ (s + vseg s m) - 3 ^ s) > 2 ^ vseg s m - 1 := by
-  sorry
+  have h2s : 0 < 2 ^ s := Nat.pow_pos (by decide : 0 < 2)
+  have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
+  set v := vseg s m with hv
+  set D := Dseg s m with hD
+  set B := 2 ^ v with hB
+  set K := 2 ^ s * m with hK
+  set P := 3 ^ s * m with hP
+  set Q := 2 ^ (s + v) * m with hQ
+  set R := m * (2 ^ (s + v) - 3 ^ s) with hR
+  have hK1 : 1 ≤ K := by
+    rw [hK]
+    have : 0 < 2 ^ s * m := Nat.mul_pos h2s (by omega)
+    omega
+  have hP1 : 1 ≤ P := by
+    rw [hP]
+    have : 0 < 3 ^ s * m := Nat.mul_pos (pow_three_pos s) (by omega)
+    omega
+  have hDmul : B * D = P - 1 := by
+    have h := Dseg_mul (s := s) (m := m) hs hm
+    rw [← hv] at h
+    rw [← hB] at h
+    rw [← hD] at h
+    rw [← hP] at h
+    exact h.symm
+  have hBK : B * K = Q := by
+    rw [hB, hK, ← hQ]
+    rw [← Nat.mul_assoc, ← Nat.pow_add, Nat.add_comm]
+  have hQP : Q - P = R := by
+    have h1 : Q = m * 2 ^ (s + v) := by rw [hQ, Nat.mul_comm]
+    have h2 : P = m * 3 ^ s := by rw [hP, Nat.mul_comm]
+    rw [h1, h2, hR, ← Nat.mul_sub_left_distrib]
+  have hBpos : 0 < B := by
+    rw [hB]
+    exact Nat.pow_pos (by decide : 0 < 2)
+  have hcore : D < K - 1 ↔ B - 1 < R := by
+    constructor
+    · intro hL
+      have h1 : D + 1 < K := by omega
+      have h2 : B * (D + 1) < B * K := Nat.mul_lt_mul_of_pos_left h1 hBpos
+      have h3 : B * (D + 1) = P - 1 + B := by
+        rw [Nat.mul_add, hDmul, Nat.mul_one]
+      have h4 : P - 1 + B < Q := by
+        rw [← h3, hBK]
+        exact h2
+      have h5 : B - 1 < Q - P := by omega
+      rwa [hQP] at h5
+    · intro hR'
+      have h5 : B - 1 < Q - P := by
+        rw [hQP]
+        exact hR'
+      have h4 : P - 1 + B < Q := by omega
+      have h3 : B * (D + 1) = P - 1 + B := by
+        rw [Nat.mul_add, hDmul, Nat.mul_one]
+      have h2 : B * (D + 1) < B * K := by
+        rw [← h3, hBK]
+        exact h4
+      have h1 : D + 1 < K := Nat.lt_of_mul_lt_mul_left h2
+      omega
+  exact hcore
 
 /-- (T5) 辅助幂不等式：s ≥ 2 时 2^{s+1} ≤ 3^s。为 (C) 上升性服务。
   可用归纳闭合，此处先占位以对齐核验项编号，待与 (C) 上升一并提交。 -/
