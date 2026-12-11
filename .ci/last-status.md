@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 6c28c7fd6e35cbb6c3604721b1a16e597ae18d55
-- run_id: 48717663612
+- commit: bfe1cef417c2a10c545a085d055acaaebf70d0f8
+- run_id: 48722419689
 
 ## 版本锚点
 ~~~
@@ -15,56 +15,55 @@ exit=1
 ~~~
 ## olean 产物清单
 ~~~
+.lake/build/lib/lean/Collatz/Basic.olean
+.lake/build/lib/lean/Collatz/R1Chain.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-23:error: Collatz/Basic.lean:230:6: Type mismatch: After simplification, term
-29:error: Collatz/Basic.lean:277:36: omega could not prove the goal:
-39:error: Collatz/Basic.lean:306:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-58:error: Collatz/Basic.lean:320:2: Type mismatch
-74:error: build failed
+59:error: Collatz/RiseRun.lean:195:8: `Collatz.isOdd_mul` has already been declared
+62:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-warning: Collatz/Basic.lean:296:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-error: Collatz/Basic.lean:306:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ?n * (?m * ?k)
-in the target expression
-  p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
-
-k : Nat
-ih : ∀ (n : Nat), n < 2 ^ k → 2 ^ v2 n ∣ n
-p : Nat
-hn : p + 1 < 2 ^ (k + 1)
-he : (p + 1) % 2 = 0
-hlt : (p + 1) / 2 < 2 ^ k
-c : Nat
-hc : (p + 1) / 2 = 2 ^ v2 ((p + 1) / 2) * c
-h2 : 2 * ((p + 1) / 2) = p + 1
-⊢ p + 1 = 2 ^ v2 ((p + 1) / 2) * 2 * c
-warning: Collatz/Basic.lean:307:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Collatz/Basic.lean:317:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-error: Collatz/Basic.lean:320:2: Type mismatch
-  Nat.div_mul_cancel (dvd_pow_v2 n)
-has type
-  n / 2 ^ v2 n * 2 ^ v2 n = n
-but is expected to have type
-  n = n / 2 ^ v2 n * 2 ^ v2 n
-warning: Collatz/Basic.lean:346:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Collatz/Basic.lean:356:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/Basic.lean:355:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Collatz/Basic.lean:365:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [3/7] Built Collatz.R1Chain (1.1s)
+warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Collatz/R1Chain.lean:188:19: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Collatz/R1Chain.lean:216:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✖ [4/7] Building Collatz.RiseRun (1.6s)
+trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/RiseRun.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/RiseRun.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/RiseRun.setup.json --json
+error: Collatz/RiseRun.lean:195:8: `Collatz.isOdd_mul` has already been declared
 Some required targets logged failures:
-- Collatz.Basic
+- Collatz.RiseRun
 error: build failed
 ~~~
 ## test.log 中的 error 行（最多 30 条）

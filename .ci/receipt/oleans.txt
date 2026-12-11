@@ -1,0 +1,2 @@
+.lake/build/lib/lean/Collatz/Basic.olean
+.lake/build/lib/lean/Collatz/R1Chain.olean
