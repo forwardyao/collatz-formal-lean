@@ -227,7 +227,7 @@ theorem vseg_pos {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) : 0 < vseg s m := by
             have h : 1 * 3 ≤ 3 ^ k * 3 := Nat.mul_le_mul (one_le_pow_three k) (Nat.le_refl 3)
             simpa using h
       have h : 3 * 1 ≤ 3 ^ s * m := Nat.mul_le_mul h3s hm1
-      simpa using h
+      exact Nat.le_trans (show 2 ≤ 3 * 1 from by decide) h
     omega
   exact v2_pos_of_isEven hpos (seg_end_even hs hm)
 
@@ -273,9 +273,13 @@ theorem lt_two_pow : ∀ n : Nat, n < 2 ^ n := by
   | zero => decide
   | succ k ih =>
       rw [Nat.pow_succ]
-      have h2 : k * 2 < 2 ^ k * 2 := Nat.mul_lt_mul_of_pos_right ih (by omega)
-      have h3 : k + 1 ≤ k * 2 := by omega
-      omega
+      cases k with
+      | zero => decide
+      | succ m =>
+          have h2 : (m + 1) * 2 < 2 ^ (m + 1) * 2 :=
+            Nat.mul_lt_mul_of_pos_right ih (by decide)
+          have h3 : m + 2 ≤ (m + 1) * 2 := by omega
+          omega
 
 /-- n < 2^k 时，2^(v₂ n) ∣ n。对 k 做普通归纳，递归只在 n↦n/2 上下降。 -/
 theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
@@ -303,7 +307,13 @@ theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
               have hd := Nat.div_add_mod (p + 1) 2
               omega
             rw [Nat.pow_succ]
-            exact ⟨c, by rw [← Nat.mul_assoc, ← hc, ← h2]⟩
+            refine ⟨c, ?_⟩
+            have key : p + 1 = 2 * (2 ^ v2 ((p + 1) / 2) * c) :=
+              h2.symm.trans (congrArg (fun x => 2 * x) hc)
+            have eq2 : 2 * (2 ^ v2 ((p + 1) / 2) * c)
+                = 2 ^ v2 ((p + 1) / 2) * 2 * c := by
+              rw [← Nat.mul_assoc, Nat.mul_comm 2 _]
+            exact key.trans eq2
           · rw [if_neg he, Nat.pow_zero]
             exact Nat.one_dvd _
 
@@ -317,7 +327,7 @@ theorem dvd_pow_v2 (n : Nat) : 2 ^ v2 n ∣ n :=
 /-- 精确分解：n = 2^(v₂ n) · (n / 2^(v₂ n))。n = 0 时两边皆 0，故无需前提。 -/
 theorem pow_v2_mul_div_self (n : Nat) : n = 2 ^ v2 n * (n / 2 ^ v2 n) := by
   rw [Nat.mul_comm]
-  exact Nat.div_mul_cancel (dvd_pow_v2 n)
+  exact (Nat.div_mul_cancel (dvd_pow_v2 n)).symm
 
 /-- 2 的正幂至少为 1。 -/
 theorem one_le_pow_two (j : Nat) : 1 ≤ 2 ^ j := by
