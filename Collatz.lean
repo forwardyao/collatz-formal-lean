@@ -2,7 +2,7 @@ import Collatz.Basic
 import Collatz.RiseRun
 import Collatz.Q4S2
 import Collatz.R1Chain
-
+import Collatz.R2Seg
 
 /- 总入口：把各模块串起来，便于 `lake build` 一次性检查。
 
