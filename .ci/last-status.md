@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 2c1d14b6d4156765e77493a03b059beb0b0e0139
-- run_id: 48735657503
+- commit: 71034d23a211a365e7ae08ce407c50987cadbeb4
+- run_id: 48735779169
 
 ## 版本锚点
 ~~~
@@ -43,7 +43,7 @@ warning: Collatz/Basic.lean:365:16: `if_neg` has been deprecated: Use `ite_eq_ri
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [3/7] Built Collatz.R1Chain (1.6s)
+⚠ [3/7] Built Collatz.R1Chain (1.1s)
 warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -62,9 +62,9 @@ warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✔ [4/7] Built Collatz.RiseRun (2.2s)
-✔ [5/7] Built Collatz.Q4S2 (515ms)
-✔ [6/7] Built Collatz (220ms)
+✔ [4/7] Built Collatz.RiseRun (1.6s)
+✔ [5/7] Built Collatz.Q4S2 (424ms)
+✔ [6/7] Built Collatz (203ms)
 Build completed successfully (7 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
