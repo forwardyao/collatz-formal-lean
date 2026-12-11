@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 1e670b091c36fe1641b8cb2b0353db7d47b69eb3
-- run_id: 48700621293
+- commit: 6f20a04f8f9a641ebe0e5094322b882d981a8a53
+- run_id: 48702107604
 
 ## 版本锚点
 ~~~
@@ -28,8 +28,8 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/7] Built Collatz.Basic (258ms)
-⚠ [3/7] Built Collatz.R1Chain (1.1s)
+✔ [2/7] Built Collatz.Basic (243ms)
+⚠ [3/7] Built Collatz.R1Chain (831ms)
 warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -48,9 +48,9 @@ warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✔ [4/7] Built Collatz.RiseRun (1.5s)
-✔ [5/7] Built Collatz.Q4S2 (383ms)
-✔ [6/7] Built Collatz (165ms)
+✔ [4/7] Built Collatz.RiseRun (1.2s)
+✔ [5/7] Built Collatz.Q4S2 (320ms)
+✔ [6/7] Built Collatz (163ms)
 Build completed successfully (7 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
@@ -76,5 +76,4 @@ Build completed successfully (7 jobs).
 ~~~
 ## sorry 清单（应 7 处）
 ~~~
-Collatz/R2Seg.lean:445:  sorry
 ~~~

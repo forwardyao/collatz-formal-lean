@@ -1,1 +1,0 @@
-Collatz/R2Seg.lean:445:  sorry
