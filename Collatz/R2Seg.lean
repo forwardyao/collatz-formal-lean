@@ -442,7 +442,33 @@ theorem pow_two_le_three {s : Nat} (hs : 2 ≤ s) : 2 ^ (s + 1) ≤ 3 ^ s := by
   证成需 Dseg_mul、pow_two_le_three 与截断除法放缩，待攻。 -/
 theorem seg_rise {s m : Nat} (hs2 : 2 ≤ s) (hm : IsOdd m) (hv : vseg s m = 1) :
     Dseg s m > 2 ^ s * m - 1 := by
-  sorry
+  have h2s : 0 < 2 ^ s := Nat.pow_pos (by decide : 0 < 2)
+  have hs : 1 ≤ s := by omega
+  set K := 2 ^ s * m with hK
+  set P := 3 ^ s * m with hP
+  set D := Dseg s m with hD
+  have hK1 : 1 ≤ K := by
+    rw [hK]
+    have : 0 < 2 ^ s * m := Nat.mul_pos h2s (by omega)
+    omega
+  have hP1 : 1 ≤ P := by
+    rw [hP]
+    have : 0 < 3 ^ s * m := Nat.mul_pos (pow_three_pos s) (by omega)
+    omega
+  have hDmul : 2 * D = P - 1 := by
+    have h := Dseg_mul (s := s) (m := m) hs hm
+    rw [← hD] at h
+    rw [← hP] at h
+    rw [hv] at h
+    simpa using h.symm
+  have hKP : 2 * K ≤ P := by
+    rw [hK, hP]
+    have hpow : 2 * 2 ^ s = 2 ^ (s + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
+    have h2 : 2 * (2 ^ s * m) = 2 ^ (s + 1) * m := by
+      rw [← Nat.mul_assoc, hpow]
+    rw [h2]
+    exact Nat.mul_le_mul (pow_two_le_three s hs2) (Nat.le_refl m)
+  omega
 
 end R2
 end Collatz
