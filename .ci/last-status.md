@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: f301768c859404f478942045964260ccb640c002
-- run_id: 48735907283
+- commit: 0f05cc1ae4f43384502fd27f815aa295f86306fe
+- run_id: 48762489290
 
 ## 版本锚点
 ~~~
@@ -22,33 +22,35 @@ exit=0
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-52:error: Collatz/R2Seg.lean:57:3: unknown tactic
-53:error: Collatz/R2Seg.lean:43:79: unsolved goals
-61:error: Collatz/R2Seg.lean:82:3: unknown tactic
-62:error: Collatz/R2Seg.lean:79:61: unsolved goals
-69:error: Collatz/R2Seg.lean:168:3: unknown tactic
-70:error: Collatz/R2Seg.lean:165:32: unsolved goals
-101:error: build failed
+52:error: Collatz/R2Seg.lean:61:6: omega could not prove the goal:
+65:error: Collatz/R2Seg.lean:85:36: Application type mismatch: The argument
+73:error: Collatz/R2Seg.lean:87:38: Application type mismatch: The argument
+81:error: Collatz/R2Seg.lean:111:18: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+108:error: Collatz/R2Seg.lean:123:12: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+135:error: Collatz/R2Seg.lean:163:36: Application type mismatch: The argument
+143:error: Collatz/R2Seg.lean:165:38: Application type mismatch: The argument
+151:error: Collatz/R2Seg.lean:176:43: Application type mismatch: The argument
+182:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-error: Collatz/R2Seg.lean:79:61: unsolved goals
-s m : Nat
-hs : 1 ≤ s
-hm : IsOdd m
-h2s : 0 < 2 ^ s
-hm1 : 1 ≤ m
-⊢ Dseg s m < 2 ^ s * m - 1 ↔ m * (2 ^ (s + vseg s m) - 3 ^ s) > 2 ^ vseg s m - 1
-error: Collatz/R2Seg.lean:168:3: unknown tactic
-error: Collatz/R2Seg.lean:165:32: unsolved goals
-s m : Nat
-hs2 : 2 ≤ s
-hm : IsOdd m
-hv : vseg s m = 1
-h2s : 0 < 2 ^ s
-hs : 1 ≤ s
-⊢ Dseg s m > 2 ^ s * m - 1
-⚠ [4/8] Built Collatz.R1Chain (1.2s)
+error: Collatz/R2Seg.lean:165:38: Application type mismatch: The argument
+  Nat.mul_le_mul (Nat.le_refl (3 ^ s)) hm1
+has type
+  3 ^ s * 1 ≤ 3 ^ s * m
+but is expected to have type
+  3 ^ s ≤ 3 ^ s * m
+in the application
+  Nat.le_trans (one_le_pow_three s) (Nat.mul_le_mul (Nat.le_refl (3 ^ s)) hm1)
+error: Collatz/R2Seg.lean:176:43: Application type mismatch: The argument
+  s
+has type
+  Nat
+of sort `Type` but is expected to have type
+  2 ≤ ?m.342
+of sort `Prop` in the application
+  pow_two_le_three s
+⚠ [4/8] Built Collatz.R1Chain (1.9s)
 warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -67,8 +69,8 @@ warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✔ [5/8] Built Collatz.RiseRun (1.6s)
-✔ [6/8] Built Collatz.Q4S2 (386ms)
+✔ [5/8] Built Collatz.RiseRun (2.2s)
+✔ [6/8] Built Collatz.Q4S2 (488ms)
 Some required targets logged failures:
 - Collatz.R2Seg
 error: build failed
