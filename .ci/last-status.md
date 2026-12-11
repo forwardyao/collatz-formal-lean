@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: bfe1cef417c2a10c545a085d055acaaebf70d0f8
-- run_id: 48722419689
+- commit: e3e6de710a4080afd1dafa9751c80f944e363a6a
+- run_id: 48724561985
 
 ## 版本锚点
 ~~~
@@ -10,21 +10,24 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=1
-exit=1
+exit=0
+exit=0
 ~~~
 ## olean 产物清单
 ~~~
+.lake/build/lib/lean/Collatz.olean
 .lake/build/lib/lean/Collatz/Basic.olean
+.lake/build/lib/lean/Collatz/Q4S2.olean
 .lake/build/lib/lean/Collatz/R1Chain.olean
+.lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-59:error: Collatz/RiseRun.lean:195:8: `Collatz.isOdd_mul` has already been declared
-62:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Collatz/Basic.lean:300:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
@@ -40,7 +43,7 @@ warning: Collatz/Basic.lean:365:16: `if_neg` has been deprecated: Use `ite_eq_ri
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [3/7] Built Collatz.R1Chain (1.1s)
+⚠ [3/7] Built Collatz.R1Chain (1.5s)
 warning: Collatz/R1Chain.lean:168:36: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -59,20 +62,31 @@ warning: Collatz/R1Chain.lean:223:12: `if_neg` has been deprecated: Use `ite_eq_
 
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-✖ [4/7] Building Collatz.RiseRun (1.6s)
-trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/RiseRun.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/RiseRun.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/RiseRun.setup.json --json
-error: Collatz/RiseRun.lean:195:8: `Collatz.isOdd_mul` has already been declared
-Some required targets logged failures:
-- Collatz.RiseRun
-error: build failed
+✔ [4/7] Built Collatz.RiseRun (2.1s)
+✔ [5/7] Built Collatz.Q4S2 (531ms)
+✔ [6/7] Built Collatz (222ms)
+Build completed successfully (7 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
-1:Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## test.log 尾部 60 行
 ~~~
-Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
+"H1 ok: 20000 odds, no counterexample"
+"H2 ok: 20000 odds, no counterexample"
+"H3 ok: 3000 odds x all rise steps"
+[(1, 0, 1),
+ (2, 1, 5),
+ (3, 2, 17),
+ (4, 3, 53),
+ (5, 4, 161),
+ (6, 5, 485),
+ (7, 6, 1457),
+ (8, 7, 4373),
+ (9, 8, 13121),
+ (10, 9, 39365),
+ (11, 10, 118097),
+ (12, 11, 354293)]
 ~~~
 ## sorry 清单（应 7 处）
 ~~~
