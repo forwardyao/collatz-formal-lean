@@ -191,12 +191,7 @@ theorem iterate_closed_form (n s m j : Nat) (hd : Decomp n s m)
 
 /-! ### H4 预备引理 -/
 
-/-- H4 辅助：奇数乘积仍为奇数。 -/
-theorem isOdd_mul {a b : Nat} (ha : IsOdd a) (hb : IsOdd b) : IsOdd (a * b) := by
-  unfold IsOdd at *
-  rw [Nat.mul_mod, ha, hb]
-
-/-- H4 辅助：3 的幂为奇数。 -/
+/-- H4 辅助：3 的幂为奇数（`isOdd_mul` 取自 `Collatz.Basic`）。 -/
 theorem isOdd_three_pow (j : Nat) : IsOdd (3 ^ j) := by
   induction j with
   | zero => unfold IsOdd; decide
@@ -418,15 +413,6 @@ theorem riseRun_eq (n : Nat) (hn : IsOdd n) :
     omega
   exact riseRunFuel_decomp n (v2 (n + 1)) m ⟨hdec, hm⟩ hs
 
-/-- 陈述（H5）：梅森数 2^k - 1 的连升步数为 k - 1。 -/
-theorem mersenne (k : Nat) (hk : 1 ≤ k) :
-    riseRunFuel k (2 ^ k - 1) = k - 1 := by
-  have hd : Decomp (2 ^ k - 1) k 1 := by
-    constructor
-    · have hp := Nat.two_pow_pos k
-      omega
-    · unfold IsOdd; decide
-  exact riseRunFuel_decomp (2 ^ k - 1) k 1 hd hk
 /-! ### H5 梅森特例 -/
 
 /-- 陈述（H5）：n = 2^k - 1 时 r = k-1，且第 j 步 = 3^j * 2^(k-j) - 1。 -/
