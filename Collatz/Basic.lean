@@ -130,7 +130,7 @@ theorem v2_pos_of_isEven {n : Nat} (hn : 1 ≤ n) (he : IsEven n) : 0 < v2 n := 
   | zero => omega
   | succ k =>
       unfold IsEven at he
-      rw [v2_succ, if_pos he]
+      rw [v2_succ, ite_eq_left he]
       omega
 
 theorem v2_eq_zero_iff {n : Nat} (hn : 1 ≤ n) : v2 n = 0 ↔ IsOdd n := by
@@ -157,14 +157,14 @@ theorem v2_eq_one_iff_mod_four {x : Nat} (hx : 1 ≤ x) : v2 x = 1 ↔ x % 4 = 2
   | succ k =>
       rw [v2_succ]
       by_cases he : (k + 1) % 2 = 0
-      · rw [if_pos he]
+      · rw [ite_eq_left he]
         have hy : 1 ≤ (k + 1) / 2 := by omega
         have hstep : v2 ((k + 1) / 2) + 1 = 1 ↔ v2 ((k + 1) / 2) = 0 := by
           constructor <;> intro h <;> omega
         rw [hstep, v2_eq_zero_iff hy]
         unfold IsOdd
         omega
-      · rw [if_neg he]
+      · rw [ite_eq_right he]
         omega
 
 /-- 3^s 模 4 的闭式：s 偶为 1，s 奇为 3。 -/
@@ -297,7 +297,7 @@ theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
       | succ p =>
           rw [v2_succ]
           by_cases he : (p + 1) % 2 = 0
-          · rw [if_pos he]
+          · rw [ite_eq_left he]
             have hlt : (p + 1) / 2 < 2 ^ k := by
               rw [Nat.pow_succ] at hn
               have hd := Nat.div_add_mod (p + 1) 2
@@ -314,7 +314,7 @@ theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
                 = 2 ^ v2 ((p + 1) / 2) * 2 * c := by
               rw [← Nat.mul_assoc, Nat.mul_comm 2 _]
             exact key.trans eq2
-          · rw [if_neg he, Nat.pow_zero]
+          · rw [ite_eq_right he, Nat.pow_zero]
             exact Nat.one_dvd _
 
 /-- 2^(v₂ n) ∣ n，界由 n < 2^n 提供。 -/
@@ -353,7 +353,7 @@ theorem v2_div_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → v2 (n / 2 ^ v2 n) = 0
       | succ p =>
           rw [v2_succ]
           by_cases he : (p + 1) % 2 = 0
-          · rw [if_pos he]
+          · rw [ite_eq_left he]
             have hlt : (p + 1) / 2 < 2 ^ k := by
               rw [Nat.pow_succ] at hn
               have hd := Nat.div_add_mod (p + 1) 2
@@ -362,7 +362,7 @@ theorem v2_div_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → v2 (n / 2 ^ v2 n) = 0
               rw [Nat.pow_succ, Nat.mul_comm]
             rw [← hmul, ← Nat.div_div_eq_div_mul]
             exact ih ((p + 1) / 2) hlt
-          · rw [if_neg he, Nat.pow_zero, Nat.div_one]
+          · rw [ite_eq_right he, Nat.pow_zero, Nat.div_one]
             exact v2_odd (by unfold IsOdd; omega)
 
 /-- 去界：任意 n，其奇部 v₂ 归零。 -/
