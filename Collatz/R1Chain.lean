@@ -149,7 +149,7 @@ theorem chain_formula {n s m : Nat} (hm : 1 ≤ m) (hn : n = 2 ^ s * m - 1) :
       exact A_chain_step hjs hm
 
 /-- (i) 段内（j ≤ s−1）每一项为奇数。需 s ≥ 1，s = 0 时结论不成立。 -/
-theorem chain_odd {s m j : Nat} (hs : 1 ≤ s) (hj : j ≤ s - 1) (hm : 1 ≤ m) :
+theorem chain_odd {s m j : Nat} (_hs : 1 ≤ s) (hj : j ≤ s - 1) (hm : 1 ≤ m) :
     IsOdd (3 ^ j * 2 ^ (s - j) * m - 1) := by
   have hk : 1 ≤ s - j := by omega
   have he2 : IsEven (2 ^ (s - j)) := isEven_pow_two hk
@@ -165,7 +165,7 @@ theorem chain_odd {s m j : Nat} (hs : 1 ≤ s) (hj : j ≤ s - 1) (hm : 1 ≤ m)
   exact isOdd_of_isEven_sub_one hpos he
 
 /-- (i) 段末：A^s(n) = 3^s·m − 1 为偶数。 -/
-theorem chain_end_even {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+theorem chain_end_even {s m : Nat} (_hs : 1 ≤ s) (hm : IsOdd m) :
     IsEven (3 ^ s * m - 1) := by
   have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
   have hodd : IsOdd (3 ^ s * m) := isOdd_mul (isOdd_pow_three s) hm
@@ -185,7 +185,7 @@ theorem v2_pos_of_isEven {n : Nat} (hn : 1 ≤ n) (he : IsEven n) : 0 < v2 n := 
   | zero => omega
   | succ k =>
       unfold IsEven at he
-      rw [v2_succ, if_pos he]
+      rw [v2_succ, ite_eq_left he]
       omega
 
 theorem v2_eq_zero_iff {n : Nat} (hn : 1 ≤ n) : v2 n = 0 ↔ IsOdd n := by
@@ -213,14 +213,14 @@ theorem v2_eq_one_iff_mod_four {x : Nat} (hx : 1 ≤ x) : v2 x = 1 ↔ x % 4 = 2
   | succ k =>
       rw [v2_succ]
       by_cases he : (k + 1) % 2 = 0
-      · rw [if_pos he]
+      · rw [ite_eq_left he]
         have hy : 1 ≤ (k + 1) / 2 := by omega
         have hstep : v2 ((k + 1) / 2) + 1 = 1 ↔ v2 ((k + 1) / 2) = 0 := by
           constructor <;> intro h <;> omega
         rw [hstep, v2_eq_zero_iff hy]
         unfold IsOdd
         omega
-      · rw [if_neg he]
+      · rw [ite_eq_right he]
         omega
 
 /-- 3^s 模 4 的闭式：s 偶为 1，s 奇为 3。 -/
@@ -252,7 +252,7 @@ theorem three_pow_mul_mod_four {s m : Nat} (hm : IsOdd m) :
       rw [hs1]; decide
 
 /-- (ii) R1 的 v₂ 判据。 -/
-theorem r1_v2 {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+theorem r1_v2 {s m : Nat} (_hs : 1 ≤ s) (hm : IsOdd m) :
     v2 (3 ^ s * m - 1) = 1 ↔ (s % 2 = 0 ∧ m % 4 = 3) ∨ (s % 2 = 1 ∧ m % 4 = 1) := by
   have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
   have h3s : 3 ≤ 3 ^ s := by
