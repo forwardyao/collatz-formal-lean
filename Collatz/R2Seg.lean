@@ -28,7 +28,7 @@ namespace R2
 /-- (T1) 段末偶值的 2 幂分解：t = 2^{vseg} · Dseg。
   证明：展开 Dseg 与 vseg 后直接取 pow_v2_mul_div_self；该式由 dvd_pow_v2 配
   Nat.div_mul_cancel 得到，整除性在零 Mathlib 下已自证，故本体两行闭合。 -/
-theorem Dseg_mul {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+theorem Dseg_mul {s m : Nat} (_hs : 1 ≤ s) (_hm : IsOdd m) :
     3 ^ s * m - 1 = 2 ^ vseg s m * Dseg s m := by
   unfold Dseg vseg
   exact pow_v2_mul_div_self _
