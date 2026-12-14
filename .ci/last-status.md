@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 90e4a5291655ff273d8e2bc09c5a2fb8f7c33032
-- run_id: 49227644418
+- commit: 396e6cd37a71f55302dbe422d3484711acdfc74c
+- run_id: 49237055745
 
 ## 版本锚点
 ~~~
@@ -27,29 +27,16 @@ exit=0
 ~~~
 ## build.log 尾部 40 行
 ~~~
-Hint: Replace the deprecated name:
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/Basic.lean:167:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+info: collatz: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+⚠ [2/8] Built Collatz.Basic (700ms)
+warning: Collatz/Basic.lean:113:34: Variable name `hs` is not explicitly referenced.
 
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Collatz/Basic.lean:300:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
 
-Hint: Replace the deprecated name:
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/Basic.lean:317:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: Collatz/Basic.lean:356:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-warning: Collatz/Basic.lean:365:16: `if_neg` has been deprecated: Use `ite_eq_right` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-⚠ [3/8] Built Collatz.R2Seg (807ms)
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3/8] Built Collatz.R2Seg (983ms)
 warning: Collatz/R2Seg.lean:31:30: Variable name `hs` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -62,10 +49,10 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
   [apply] _hm
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [4/8] Built Collatz.R1Chain (1.1s)
-✔ [5/8] Built Collatz.RiseRun (1.4s)
-✔ [6/8] Built Collatz.Q4S2 (324ms)
-✔ [7/8] Built Collatz (169ms)
+✔ [4/8] Built Collatz.R1Chain (1.3s)
+✔ [5/8] Built Collatz.RiseRun (1.6s)
+✔ [6/8] Built Collatz.Q4S2 (372ms)
+✔ [7/8] Built Collatz (151ms)
 Build completed successfully (8 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
