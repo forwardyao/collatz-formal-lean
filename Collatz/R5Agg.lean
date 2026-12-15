@@ -29,4 +29,29 @@ theorem r5_v2_two_mul {k : Nat} (hk : 1 ≤ k) : v2 (2 * k) = v2 k + 1 := by
   cases hex with
   | intro u hu => rw [hu]; exact v2_two_mul_succ u
 
+/-- G2：`v2 (2^k * m) = k + v2 m`（`m > 0` 时成立）。
+零处约定 `v2 0 = 0`，故 `m = 0` 时命题不真，前提 `0 < m` 不可去。 -/
+theorem r5_v2_pow_two_mul (k m : Nat) (hm : 0 < m) : v2 (2 ^ k * m) = k + v2 m := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      have hpos : 0 < 2 ^ k * m := Nat.mul_pos (Nat.pow_pos (by decide) k) hm
+      obtain ⟨u, hu⟩ : ∃ u, 2 ^ k * m = u + 1 := ⟨2 ^ k * m - 1, by omega⟩
+      have h2 : 2 ^ (k + 1) * m = 2 * (2 ^ k * m) := by
+        rw [Nat.pow_succ]
+        ac_rfl
+      rw [h2, hu, v2_two_mul_succ, ← hu, ih]
+      omega
+
+/-- 断言 P：段长 `s` 由 `n` 唯一确定——`n + 1 = 2^s * m` 且 `m` 奇时，`s = v2 (n + 1)`。
+供 R5 一律以 `s := v2 (n + 1)` 函数式绑定（CH-128 第 7 条修法）。 -/
+theorem r5_bind_s_eq_v2 {n s m : Nat} (h : Decomp n s m) : s = v2 (n + 1) := by
+  unfold Decomp at h
+  obtain ⟨he, hodd⟩ := h
+  have hmpos : 0 < m := by
+    unfold IsOdd at hodd
+    omega
+  rw [he, r5_v2_pow_two_mul s m hmpos, v2_odd hodd]
+  omega
+
 end Collatz
