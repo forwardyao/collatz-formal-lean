@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 2fca59175306565d39f485c09b6d58d5a3c124da
-- run_id: 49485186571
+- commit: 0479d1205e2e126ee70ed155d745155cf7efe8be
+- run_id: 49509107627
 
 ## 版本锚点
 ~~~
@@ -10,34 +10,46 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=0
+exit=1
 exit=0
 ~~~
 ## olean 产物清单
 ~~~
-.lake/build/lib/lean/Collatz.olean
 .lake/build/lib/lean/Collatz/Basic.olean
 .lake/build/lib/lean/Collatz/Q4S2.olean
 .lake/build/lib/lean/Collatz/R1Chain.olean
 .lake/build/lib/lean/Collatz/R2Seg.olean
-.lake/build/lib/lean/Collatz/R5Agg.olean
 .lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
+6:error: Collatz/R5Agg.lean:38:48: Function expected at
+13:error: Collatz/R5Agg.lean:38:64: Expected type must not contain metavariables
+21:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/9] Built Collatz.Basic (691ms)
-✔ [3/9] Built Collatz.R5Agg (375ms)
-✔ [4/9] Built Collatz.R2Seg (1.0s)
-✔ [5/9] Built Collatz.R1Chain (1.3s)
-✔ [6/9] Built Collatz.RiseRun (1.7s)
-✔ [7/9] Built Collatz.Q4S2 (357ms)
-✔ [8/9] Built Collatz (150ms)
-Build completed successfully (9 jobs).
+✔ [2/9] Built Collatz.Basic (976ms)
+✖ [3/9] Building Collatz.R5Agg (761ms)
+trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/R5Agg.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R5Agg.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R5Agg.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R5Agg.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R5Agg.setup.json --json
+error: Collatz/R5Agg.lean:38:48: Function expected at
+  Nat.pow_pos ?m.49
+but this term has type
+  0 < ?m.47 ^ ?m.48
+
+Note: Expected a function because this term is being applied to the argument
+  k
+error: Collatz/R5Agg.lean:38:64: Expected type must not contain metavariables
+  0 < ?m.47
+✔ [4/9] Built Collatz.R2Seg (1.2s)
+✔ [5/9] Built Collatz.R1Chain (2.1s)
+✔ [6/9] Built Collatz.RiseRun (2.4s)
+✔ [7/9] Built Collatz.Q4S2 (498ms)
+Some required targets logged failures:
+- Collatz.R5Agg
+error: build failed
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
