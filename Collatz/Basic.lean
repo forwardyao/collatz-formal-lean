@@ -110,7 +110,7 @@ theorem isEven_of_isOdd_sub_one {a : Nat} (ha : 1 ≤ a) (ho : IsOdd a) : IsEven
 /-! ### 段末偶值为奇数减一（复用 R1 chain_end_even 论证） -/
 
 /-- 段末偶值：s≥1、m 奇时，3^s·m − 1 为偶数。 -/
-theorem seg_end_even {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
+theorem seg_end_even {s m : Nat} (_hs : 1 ≤ s) (hm : IsOdd m) :
     IsEven (3 ^ s * m - 1) := by
   have hm1 : 1 ≤ m := by unfold IsOdd at hm; omega
   have hodd : IsOdd (3 ^ s * m) := isOdd_mul (isOdd_pow_three s) hm
