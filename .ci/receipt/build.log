@@ -1,21 +1,10 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/9] Built Collatz.Basic (976ms)
-✖ [3/9] Building Collatz.R5Agg (761ms)
-trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/R5Agg.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R5Agg.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R5Agg.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R5Agg.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R5Agg.setup.json --json
-error: Collatz/R5Agg.lean:38:48: Function expected at
-  Nat.pow_pos ?m.49
-but this term has type
-  0 < ?m.47 ^ ?m.48
-
-Note: Expected a function because this term is being applied to the argument
-  k
-error: Collatz/R5Agg.lean:38:64: Expected type must not contain metavariables
-  0 < ?m.47
-✔ [4/9] Built Collatz.R2Seg (1.2s)
-✔ [5/9] Built Collatz.R1Chain (2.1s)
-✔ [6/9] Built Collatz.RiseRun (2.4s)
-✔ [7/9] Built Collatz.Q4S2 (498ms)
-Some required targets logged failures:
-- Collatz.R5Agg
-error: build failed
+✔ [2/9] Built Collatz.Basic (934ms)
+✔ [3/9] Built Collatz.R5Agg (692ms)
+✔ [4/9] Built Collatz.R2Seg (1.4s)
+✔ [5/9] Built Collatz.R1Chain (1.7s)
+✔ [6/9] Built Collatz.RiseRun (2.6s)
+✔ [7/9] Built Collatz.Q4S2 (502ms)
+✔ [8/9] Built Collatz (217ms)
+Build completed successfully (9 jobs).
