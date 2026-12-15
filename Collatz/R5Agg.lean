@@ -29,13 +29,22 @@ theorem r5_v2_two_mul {k : Nat} (hk : 1 ≤ k) : v2 (2 * k) = v2 k + 1 := by
   cases hex with
   | intro u hu => rw [hu]; exact v2_two_mul_succ u
 
+/-- 私有辅助：`0 < 2 ^ k`。只用 `Nat.pow_succ` 与 `Nat.mul_pos`，
+不用 `Nat.pow_pos`——后者的参数形态是首次编译失败（38:48）的唯一根因。 -/
+theorem r5_two_pow_pos (k : Nat) : 0 < 2 ^ k := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+      rw [Nat.pow_succ]
+      exact Nat.mul_pos ih (by decide)
+
 /-- G2：`v2 (2^k * m) = k + v2 m`（`m > 0` 时成立）。
 零处约定 `v2 0 = 0`，故 `m = 0` 时命题不真，前提 `0 < m` 不可去。 -/
 theorem r5_v2_pow_two_mul (k m : Nat) (hm : 0 < m) : v2 (2 ^ k * m) = k + v2 m := by
   induction k with
   | zero => simp
   | succ k ih =>
-      have hpos : 0 < 2 ^ k * m := Nat.mul_pos (Nat.pow_pos (by decide) k) hm
+      have hpos : 0 < 2 ^ k * m := Nat.mul_pos (r5_two_pow_pos k) hm
       obtain ⟨u, hu⟩ : ∃ u, 2 ^ k * m = u + 1 := ⟨2 ^ k * m - 1, by omega⟩
       have h2 : 2 ^ (k + 1) * m = 2 * (2 ^ k * m) := by
         rw [Nat.pow_succ]
