@@ -121,6 +121,6 @@ theorem r5b_T_of_isOdd {x : Nat} (hx : IsOdd x) : T x = 3 * x + 1 := by
   unfold T
   have hx' : x % 2 = 1 := hx
   have h : x % 2 ≠ 0 := by omega
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 end Collatz
