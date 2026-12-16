@@ -63,4 +63,65 @@ theorem r5_bind_s_eq_v2 {n s m : Nat} (h : Decomp n s m) : s = v2 (n + 1) := by
   rw [he, r5_v2_pow_two_mul s m hmpos, v2_odd hodd]
   omega
 
+/-! ### R5 续件：断言 1b / 3 / D1
+
+本段只新增，不回改上文。三项对应 R5 断言表 1b、3、D1。
+按 C 分层口径，断言 1、2、2b 已由 `Collatz.R2` 覆盖（`seg_descend_iff`、
+`Dseg_mul`、`Dseg_odd`），断言 4 由 `vseg_eq_one_iff` 覆盖，均不在此重写。
+本段只用 Lean 4 core 与本仓 Basic/R5Agg 已有引理，不含 sorry。
+-/
+
+/-- 断言 1b：`vseg s m = 0` 时，(A) 右端常数项 `2^v − 1` 归零，
+    故 (A) 右端化为 `m * (2^s − 3^s) > 0`。只替换常数项，不改 (A) 的陈述。 -/
+theorem r5b_rhs_vseg_zero {s m : Nat} (h : vseg s m = 0) :
+    (m * (2 ^ (s + vseg s m) - 3 ^ s) > 2 ^ vseg s m - 1) ↔
+      m * (2 ^ (s + vseg s m) - 3 ^ s) > 0 := by
+  rw [h, Nat.add_zero, Nat.pow_zero]
+  constructor <;> intro hh <;> omega
+
+/-- 断言 3 的整数判据：(D) 中 `k₀ = ⌊s·log₂(3/2)⌋ + 1` 的无对数替代。
+    此处只给判据本身，不宣称对一切 s 有闭式解。 -/
+def r5_kcrit (s k : Nat) : Prop := 3 ^ s < 2 ^ (s + k)
+
+/-- 断言 3（其一）：判据在 `k` 上单调——一旦成立，更大的 `k` 仍成立。 -/
+theorem r5b_kcrit_mono {s k k' : Nat} (h : r5_kcrit s k) (hk : k ≤ k') :
+    r5_kcrit s k' := by
+  unfold r5_kcrit at *
+  have hsplit : 2 ^ (s + k') = 2 ^ (s + k) * 2 ^ (k' - k) := by
+    rw [← Nat.pow_add]
+    congr 1
+    omega
+  rw [hsplit]
+  refine Nat.lt_of_lt_of_le h ?_
+  have hb : 1 ≤ 2 ^ (k' - k) := one_le_pow_two (k' - k)
+  have hmul : 2 ^ (s + k) * 1 ≤ 2 ^ (s + k) * 2 ^ (k' - k) :=
+    Nat.mul_le_mul (Nat.le_refl (2 ^ (s + k))) hb
+  simpa using hmul
+
+/-- 断言 3（其二）：判据成立且 `k ≤ vseg s m` 时，`2^(s+v) > 3^s`，
+    即 (A) 的系数 `2^(s+v) − 3^s` 为正（等价于 `1 ≤ 2^(s+v) − 3^s`）。 -/
+theorem r5b_coeff_pos {s k v : Nat} (h : r5_kcrit s k) (hkv : k ≤ v) :
+    3 ^ s < 2 ^ (s + v) := by
+  unfold r5_kcrit at h
+  have hsplit : 2 ^ (s + v) = 2 ^ (s + k) * 2 ^ (v - k) := by
+    rw [← Nat.pow_add]
+    congr 1
+    omega
+  have hle : 2 ^ (s + k) ≤ 2 ^ (s + v) := by
+    rw [hsplit]
+    have hb : 1 ≤ 2 ^ (v - k) := one_le_pow_two (v - k)
+    have hmul : 2 ^ (s + k) * 1 ≤ 2 ^ (s + k) * 2 ^ (v - k) :=
+      Nat.mul_le_mul (Nat.le_refl (2 ^ (s + k))) hb
+    simpa using hmul
+  exact Nat.lt_of_lt_of_le h hle
+
+/-- 断言 D1（定义层）：文本层 `A(x) = (3x+1)/2` 只对奇数 `x` 成立；
+    本仓 `T` 是全函数（约定 `T 0 = 0`），奇数上 `T x = 3x+1`。
+    只补说明引理，不动任何既有定义与陈述。 -/
+theorem r5b_T_of_isOdd {x : Nat} (hx : IsOdd x) : T x = 3 * x + 1 := by
+  unfold T
+  have hx' : x % 2 = 1 := hx
+  have h : x % 2 ≠ 0 := by omega
+  rw [if_neg h]
+
 end Collatz
