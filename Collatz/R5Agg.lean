@@ -77,8 +77,7 @@ theorem r5b_rhs_vseg_zero {s m : Nat} (h : vseg s m = 0) :
     (m * (2 ^ (s + vseg s m) - 3 ^ s) > 2 ^ vseg s m - 1) ↔
       m * (2 ^ (s + vseg s m) - 3 ^ s) > 0 := by
   rw [h, Nat.add_zero, Nat.pow_zero]
-  constructor <;> intro hh <;> omega
-
+ 
 /-- 断言 3 的整数判据：(D) 中 `k₀ = ⌊s·log₂(3/2)⌋ + 1` 的无对数替代。
     此处只给判据本身，不宣称对一切 s 有闭式解。 -/
 def r5_kcrit (s k : Nat) : Prop := 3 ^ s < 2 ^ (s + k)
