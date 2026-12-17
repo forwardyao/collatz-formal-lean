@@ -371,4 +371,20 @@ theorem v2_div_pow_v2 (n : Nat) : v2 (n / 2 ^ v2 n) = 0 :=
     rw [Nat.pow_succ]
     have h := lt_two_pow n
     omega)
+
+/-- (R7-1) `T` 的两步压缩恒等式：对奇数 `n`，`T (T n) = (3 * n + 1) / 2`。
+    论证：`n` 奇则 `T n = 3 * n + 1`；该值为偶，故 `T (3 * n + 1) = (3 * n + 1) / 2`，
+    两步闭合、无除法歧义。前置条件只取 `IsOdd n`，不经 `A`／`Aiter` 加速口径。 -/
+theorem T_two_step {n : Nat} (h : IsOdd n) : T (T n) = (3 * n + 1) / 2 := by
+  have hodd : n % 2 = 1 := h
+  have hn : n % 2 ≠ 0 := by omega
+  have hpos : (3 * n + 1) % 2 = 0 := by omega
+  have h1 : T n = 3 * n + 1 := by
+    unfold T
+    rw [ite_eq_right hn]
+  have h2 : T (3 * n + 1) = (3 * n + 1) / 2 := by
+    unfold T
+    rw [ite_eq_left hpos]
+  rw [h1, h2]
+
 end Collatz
