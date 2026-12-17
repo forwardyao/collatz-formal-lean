@@ -387,4 +387,10 @@ theorem T_two_step {n : Nat} (h : IsOdd n) : T (T n) = (3 * n + 1) / 2 := by
     rw [ite_eq_left hpos]
   rw [h1, h2]
 
+/-- (R7-2) `T` 的 `k` 步迭代：`Titer 0 n = n`，`Titer (k + 1) n = T (Titer k n)`。
+    结构递归在 `k` 上，不依赖 `Nat.iterate`，零 Mathlib。 -/
+def Titer : Nat → Nat → Nat
+  | 0, n => n
+  | k + 1, n => T (Titer k n)
+
 end Collatz
