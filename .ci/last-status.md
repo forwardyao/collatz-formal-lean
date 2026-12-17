@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 3face9f6a2421304b936632577b7cc6d1d0333af
-- run_id: 50002445317
+- commit: b5e5aba5dfb930e6b0714a0d8f492c47ead6ccbd
+- run_id: 50014368873
 
 ## 版本锚点
 ~~~
@@ -10,55 +10,73 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=0
-exit=0
+exit=1
+exit=1
 ~~~
 ## olean 产物清单
 ~~~
-.lake/build/lib/lean/Collatz.olean
-.lake/build/lib/lean/Collatz/Basic.olean
-.lake/build/lib/lean/Collatz/Q4S2.olean
-.lake/build/lib/lean/Collatz/R1Chain.olean
-.lake/build/lib/lean/Collatz/R2Seg.olean
-.lake/build/lib/lean/Collatz/R5Agg.olean
-.lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
+5:error: Collatz/Basic.lean:410:3: unknown tactic
+6:error: Collatz/Basic.lean:409:61: unsolved goals
+10:error: Collatz/Basic.lean:460:11: unknown tactic
+11:error: Collatz/Basic.lean:450:57: unsolved goals
+22:error: Collatz/Basic.lean:457:50: unsolved goals
+37:error: Collatz/Basic.lean:446:49: unsolved goals
+51:error: Collatz/Basic.lean:439:14: unsolved goals
+65:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-info: collatz: no previous manifest, creating one from scratch
-info: toolchain not updated; already up-to-date
-✔ [2/9] Built Collatz.Basic (628ms)
-✔ [3/9] Built Collatz.R5Agg (771ms)
-✔ [4/9] Built Collatz.R2Seg (854ms)
-✔ [5/9] Built Collatz.R1Chain (1.2s)
-✔ [6/9] Built Collatz.RiseRun (1.6s)
-✔ [7/9] Built Collatz.Q4S2 (322ms)
-✔ [8/9] Built Collatz (164ms)
-Build completed successfully (9 jobs).
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hp2 : 2 ^ (s - j) % 2 = 0
+hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
+hm1 : 1 ≤ m
+h1 : 1 ≤ 3 ^ j
+h2 : 2 ≤ 2 ^ (s - j)
+⊢ 2 ≤ 3 ^ j * 2 ^ (s - j) * m
+error: Collatz/Basic.lean:446:49: unsolved goals
+n s m : Nat
+hd : Decomp n s m
+j : Nat
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hp2 : 2 ^ (s - j) % 2 = 0
+hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
+hm1 : 1 ≤ m
+hge : 2 ≤ 3 ^ j * 2 ^ (s - j) * m
+⊢ (3 ^ j * 2 ^ (s - j) * m - 1) % 2 = 1
+error: Collatz/Basic.lean:439:14: unsolved goals
+case succ
+n s m : Nat
+hd : Decomp n s m
+j : Nat
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hmid_odd : IsOdd (Titer (2 * j) n)
+⊢ Titer (2 * (j + 1)) n = 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1
+Some required targets logged failures:
+- Collatz.Basic
+error: build failed
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
+1:Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## test.log 尾部 60 行
 ~~~
-"H1 ok: 20000 odds, no counterexample"
-"H2 ok: 20000 odds, no counterexample"
-"H3 ok: 3000 odds x all rise steps"
-[(1, 0, 1),
- (2, 1, 5),
- (3, 2, 17),
- (4, 3, 53),
- (5, 4, 161),
- (6, 5, 485),
- (7, 6, 1457),
- (8, 7, 4373),
- (9, 8, 13121),
- (10, 9, 39365),
- (11, 10, 118097),
- (12, 11, 354293)]
+Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## sorry 清单（应 7 处）
 ~~~
