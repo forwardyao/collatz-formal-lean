@@ -393,4 +393,89 @@ def Titer : Nat → Nat → Nat
   | 0, n => n
   | k + 1, n => T (Titer k n)
 
+/-! ### R7-3 归纳主件：段内闭式（R6 冻结稿 B 段） -/
+
+/-- `Titer` 的一步展开（`Titer` 本体为结构递归，无自动 simp 引理，故自建）。 -/
+theorem Titer_succ (k : Nat) (n : Nat) : Titer (k + 1) n = T (Titer k n) := rfl
+
+/-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。仅用 `Nat.pow_succ`、`Nat.mul_mod`。 -/
+theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
+  cases k with
+  | zero => exact absurd hk (by omega)
+  | succ k' =>
+      rw [Nat.pow_succ, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod]
+
+/-- `1 ≤ k` 时 `2 ≤ 2 ^ k`。仅用 `one_le_pow_two`、`Nat.pow_succ`。 -/
+theorem two_le_two_pow {k : Nat} (hk : 1 ≤ k) : 2 ≤ 2 ^ k := by
+  cases' Nat.eq_zero_or_pos (k - 1) with hz hp
+  · -- k - 1 = 0 ⇒ k = 0（因 1 ≤ k 排除），矛盾
+    have : k = 0 := by omega
+    subst this
+    exact absurd hk (by omega)
+  · obtain ⟨j, rfl⟩ := hp   -- k - 1 = j + 1 ⇒ k = j + 2
+    have hk2 : k = j + 1 + 1 := by omega
+    rw [hk2, Nat.pow_succ, Nat.pow_succ]
+    have h1 : 1 ≤ 2 ^ j := one_le_pow_two j
+    have h2 : 1 ≤ 2 := by omega
+    nlinarith
+
+/-- 段内闭式（R7-3 主件，R6 冻结稿 B 段）。
+    设 `Decomp n s m`，对 `j` 归纳，范围 `j + 1 ≤ s`（段内 `j ≤ s − 1`）：
+    `Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1`。
+    `j < s` 时中间值 `3^j·2^(s-j)·m − 1` 为奇，套 `T_two_step` 压缩两步。
+    末段 `j = s` 不进本件（交付 3 单列）。 -/
+theorem r7_Titer_seg_closed
+    {n s m : Nat} (hd : Decomp n s m) :
+    ∀ j, j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1 := by
+  intro j
+  induction j with
+  | zero =>
+      intro _
+      -- 左：Titer 0 n = n；右：3^0 · 2^s · m − 1 = 2^s · m − 1 = n（Decomp.1）
+      have hm1 : n + 1 = 2 ^ s * m := hd.1
+      simp [Titer, Nat.pow_zero, Nat.sub_zero, Nat.one_mul]
+      rw [← hm1]
+      omega
+  | succ j ih =>
+      intro hj
+      have hj' : j + 1 ≤ s := by omega
+      have hsub : 1 ≤ s - j := by omega
+      -- 中间值（j 处闭式）
+      have hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1 := ih hj'
+      -- 中间值为奇：3^j·2^(s-j)·m 为偶（含因子 2，因 s−j ≥ 1）且 ≥ 2，减 1 为奇
+      have hmid_odd : IsOdd (Titer (2 * j) n) := by
+        rw [hx]
+        unfold IsOdd
+        have hp2 : 2 ^ (s - j) % 2 = 0 := two_pow_mod_two hsub
+        have hmod : (3 ^ j * 2 ^ (s - j) * m) % 2 = 0 := by
+          rw [Nat.mul_mod, Nat.mul_mod]
+          simp [hp2, Nat.mul_zero, Nat.zero_mod]
+        have hm1 : 1 ≤ m := by
+          have hodd : IsOdd m := hd.2
+          unfold IsOdd at hodd
+          omega
+        have hge : 2 ≤ 3 ^ j * 2 ^ (s - j) * m := by
+          have h1 : 1 ≤ 3 ^ j := one_le_pow_three j
+          have h2 : 2 ≤ 2 ^ (s - j) := two_le_two_pow hsub
+          nlinarith
+        omega
+      -- 两步展开：Titer (2*(j+1)) n = T (T (Titer (2*j) n))
+      have hstep : Titer (2 * (j + 1)) n = T (T (Titer (2 * j) n)) := by
+        show Titer (2 * j + 1 + 1) n = T (T (Titer (2 * j) n))
+        rw [show 2 * j + 1 + 1 = (2 * j + 1) + 1 from by omega,
+            Titer_succ, Titer_succ]
+      -- 压缩 T(T x) = (3x+1)/2，再代入 x = 3^j·2^(s-j)·m − 1
+      rw [hstep, T_two_step hmid_odd, hx]
+      -- 目标：(3·(3^j·2^(s-j)·m − 1) + 1) / 2 = 3^(j+1)·2^(s-(j+1))·m − 1
+      have hnum : 3 * (3 ^ j * 2 ^ (s - j) * m - 1) + 1
+                = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1) := by
+        have hp3 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ j 3
+        have hp2 : 2 ^ (s - j) = 2 ^ (s - (j + 1)) * 2 := by
+          rw [← Nat.pow_succ]
+          congr 1
+          omega
+        rw [hp3, hp2]
+        ring
+      rw [hnum, Nat.mul_div_cancel_left _ (by omega : 0 < 2)]
+
 end Collatz
