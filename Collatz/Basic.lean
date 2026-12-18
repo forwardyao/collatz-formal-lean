@@ -398,7 +398,20 @@ def Titer : Nat → Nat → Nat
 /-- `Titer` 的一步展开（`Titer` 本体为结构递归，无自动 simp 引理，故自建）。 -/
 theorem Titer_succ (k : Nat) (n : Nat) : Titer (k + 1) n = T (Titer k n) := rfl
 
-/-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。仅用 `Nat.pow_succ`、`Nat.mul_mod`。 -/
+/-! ### R7-3 v4 辅助引理块（替换 v3 同名段） -/
+
+/-- 对任意 `k`，`1 ≤ 2 ^ k`。仅用 `Nat.pow_succ`、`omega`。 -/
+theorem one_le_pow_two : ∀ (k : Nat), 1 ≤ 2 ^ k
+  | 0 => Nat.le_refl 1
+  | k + 1 => by
+      rw [Nat.pow_succ]
+      have h := one_le_pow_two k
+      omega
+
+/-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。
+    仅用 `cases`、`Nat.pow_succ`、`Nat.mul_mod`、`Nat.mod_self`、
+    `Nat.mul_zero`、`Nat.zero_mod`、`absurd`、`omega`。
+    （v3 已判绿，原样保留，供替换段自洽。） -/
 theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
   cases k with
   | zero => exact absurd hk (by omega)
@@ -406,7 +419,7 @@ theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
       rw [Nat.pow_succ, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod]
 
 /-- `1 ≤ a` 时 `b ≤ a * b`（乘法单调性的零依赖替身）。
-    仅用 `cases`、`Nat.succ_mul`、`absurd`、`omega`。 -/
+    仅用 `cases`、`Nat.succ_mul`、`absurd`、`omega`。（v3 已判绿，原样保留。） -/
 theorem le_mul_of_one_le_left {a b : Nat} (ha : 1 ≤ a) : b ≤ a * b := by
   cases a with
   | zero => exact absurd ha (by omega)
@@ -415,7 +428,7 @@ theorem le_mul_of_one_le_left {a b : Nat} (ha : 1 ≤ a) : b ≤ a * b := by
       omega
 
 /-- `1 ≤ b` 时 `a ≤ a * b`（同上，另一侧）。
-    仅用 `cases`、`Nat.mul_succ`、`absurd`、`omega`。 -/
+    仅用 `cases`、`Nat.mul_succ`、`absurd`、`omega`。（v3 已判绿，原样保留。） -/
 theorem le_mul_of_one_le_right {a b : Nat} (hb : 1 ≤ b) : a ≤ a * b := by
   cases b with
   | zero => exact absurd hb (by omega)
@@ -424,12 +437,15 @@ theorem le_mul_of_one_le_right {a b : Nat} (hb : 1 ≤ b) : a ≤ a * b := by
       omega
 
 /-- `1 ≤ k` 时 `2 ≤ 2 ^ k`。
-    仅用 `cases`、`Nat.pow_succ`、`decide`、`one_le_pow_two`、`omega`。 -/
+    v4 修复：删除 v3 的 `rw [show 2 = 2 ^ 1, …]` 脆弱重写；改为
+    `Nat.pow_succ` 展开目标为 `2 ≤ 2 ^ k' * 2`，再以 `one_le_pow_two k'`
+    供 `omega` 收尾（线性常数乘法目标，omega 可判定）。
+    仅用 `cases`、`Nat.pow_succ`、`absurd`、`omega`。 -/
 theorem two_le_two_pow {k : Nat} (hk : 1 ≤ k) : 2 ≤ 2 ^ k := by
   cases k with
   | zero => exact absurd hk (by omega)
   | succ k' =>
-      rw [Nat.pow_succ, show (2 : Nat) ^ 1 = 2 from by decide]
+      rw [Nat.pow_succ]
       have h1 : 1 ≤ 2 ^ k' := one_le_pow_two k'
       omega
 
