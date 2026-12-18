@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: b5e5aba5dfb930e6b0714a0d8f492c47ead6ccbd
-- run_id: 50014368873
+- commit: 8789cab8e9beb78b13fa0f0fbfde68e595f65796
+- run_id: 50234691071
 
 ## 版本锚点
 ~~~
@@ -18,54 +18,51 @@ exit=1
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-5:error: Collatz/Basic.lean:410:3: unknown tactic
-6:error: Collatz/Basic.lean:409:61: unsolved goals
-10:error: Collatz/Basic.lean:460:11: unknown tactic
-11:error: Collatz/Basic.lean:450:57: unsolved goals
-22:error: Collatz/Basic.lean:457:50: unsolved goals
-37:error: Collatz/Basic.lean:446:49: unsolved goals
-51:error: Collatz/Basic.lean:439:14: unsolved goals
-65:error: build failed
+5:error: Collatz/Basic.lean:432:24: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+14:error: Collatz/Basic.lean:464:57: unsolved goals
+25:error: Collatz/Basic.lean:489:46: Type mismatch
+31:error: Collatz/Basic.lean:500:8: omega could not prove the goal:
+64:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hp2 : 2 ^ (s - j) % 2 = 0
-hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-hm1 : 1 ≤ m
-h1 : 1 ≤ 3 ^ j
-h2 : 2 ≤ 2 ^ (s - j)
-⊢ 2 ≤ 3 ^ j * 2 ^ (s - j) * m
-error: Collatz/Basic.lean:446:49: unsolved goals
-n s m : Nat
-hd : Decomp n s m
-j : Nat
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hp2 : 2 ^ (s - j) % 2 = 0
-hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-hm1 : 1 ≤ m
-hge : 2 ≤ 3 ^ j * 2 ^ (s - j) * m
-⊢ (3 ^ j * 2 ^ (s - j) * m - 1) % 2 = 1
-error: Collatz/Basic.lean:439:14: unsolved goals
-case succ
-n s m : Nat
-hd : Decomp n s m
-j : Nat
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hmid_odd : IsOdd (Titer (2 * j) n)
-⊢ Titer (2 * (j + 1)) n = 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1
+error: Collatz/Basic.lean:489:46: Type mismatch
+  Nat.pow_succ j 3
+has type
+  j ^ Nat.succ 3 = j ^ 3 * j
+but is expected to have type
+  3 ^ (j + 1) = 3 ^ j * 3
+error: Collatz/Basic.lean:500:8: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 2
+  a ≥ 0
+  a + b ≥ 0
+where
+ a := ↑j
+ b := ↑(s - j)
+ c := ↑(T (T (Titer (2 * j) n)))
+warning: Collatz/Basic.lean:466:16: This simp argument is unused:
+  hp2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Nat.mul_zero, Nat.zero_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Collatz/Basic.lean:466:21: This simp argument is unused:
+  Nat.mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hp2, Nat.zero_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Collatz/Basic.lean:466:35: This simp argument is unused:
+  Nat.zero_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hp2, Nat.mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 Some required targets logged failures:
 - Collatz.Basic
 error: build failed

@@ -1,14 +1,17 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✖ [2/9] Building Collatz.Basic (808ms)
+✖ [2/9] Building Collatz.Basic (889ms)
 trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/Basic.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.setup.json --json
-error: Collatz/Basic.lean:410:3: unknown tactic
-error: Collatz/Basic.lean:409:61: unsolved goals
-k : Nat
-hk : 1 ≤ k
-⊢ 2 ≤ 2 ^ k
-error: Collatz/Basic.lean:460:11: unknown tactic
-error: Collatz/Basic.lean:450:57: unsolved goals
+error: Collatz/Basic.lean:432:24: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 ^ 1
+in the target expression
+  2 ≤ 2 ^ k' * 2
+
+case succ
+k' : Nat
+hk : 1 ≤ k' + 1
+⊢ 2 ≤ 2 ^ k' * 2
+error: Collatz/Basic.lean:464:57: unsolved goals
 n s m : Nat
 hd : Decomp n s m
 j : Nat
@@ -19,47 +22,43 @@ hsub : 1 ≤ s - j
 hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
 hp2 : 2 ^ (s - j) % 2 = 0
 ⊢ 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-error: Collatz/Basic.lean:457:50: unsolved goals
-n s m : Nat
-hd : Decomp n s m
-j : Nat
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hp2 : 2 ^ (s - j) % 2 = 0
-hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-hm1 : 1 ≤ m
-h1 : 1 ≤ 3 ^ j
-h2 : 2 ≤ 2 ^ (s - j)
-⊢ 2 ≤ 3 ^ j * 2 ^ (s - j) * m
-error: Collatz/Basic.lean:446:49: unsolved goals
-n s m : Nat
-hd : Decomp n s m
-j : Nat
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hp2 : 2 ^ (s - j) % 2 = 0
-hmod : 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-hm1 : 1 ≤ m
-hge : 2 ≤ 3 ^ j * 2 ^ (s - j) * m
-⊢ (3 ^ j * 2 ^ (s - j) * m - 1) % 2 = 1
-error: Collatz/Basic.lean:439:14: unsolved goals
-case succ
-n s m : Nat
-hd : Decomp n s m
-j : Nat
-ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hj : j + 1 + 1 ≤ s
-hj' : j + 1 ≤ s
-hsub : 1 ≤ s - j
-hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
-hmid_odd : IsOdd (Titer (2 * j) n)
-⊢ Titer (2 * (j + 1)) n = 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1
+error: Collatz/Basic.lean:489:46: Type mismatch
+  Nat.pow_succ j 3
+has type
+  j ^ Nat.succ 3 = j ^ 3 * j
+but is expected to have type
+  3 ^ (j + 1) = 3 ^ j * 3
+error: Collatz/Basic.lean:500:8: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 2
+  a ≥ 0
+  a + b ≥ 0
+where
+ a := ↑j
+ b := ↑(s - j)
+ c := ↑(T (T (Titer (2 * j) n)))
+warning: Collatz/Basic.lean:466:16: This simp argument is unused:
+  hp2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Nat.mul_zero, Nat.zero_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Collatz/Basic.lean:466:21: This simp argument is unused:
+  Nat.mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hp2, Nat.zero_mod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Collatz/Basic.lean:466:35: This simp argument is unused:
+  Nat.zero_mod
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hp2, Nat.mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 Some required targets logged failures:
 - Collatz.Basic
 error: build failed
