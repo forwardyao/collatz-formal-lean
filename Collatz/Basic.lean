@@ -400,14 +400,6 @@ theorem Titer_succ (k : Nat) (n : Nat) : Titer (k + 1) n = T (Titer k n) := rfl
 
 /-! ### R7-3 v4 辅助引理块（替换 v3 同名段） -/
 
-/-- 对任意 `k`，`1 ≤ 2 ^ k`。仅用 `Nat.pow_succ`、`omega`。 -/
-theorem one_le_pow_two : ∀ (k : Nat), 1 ≤ 2 ^ k
-  | 0 => Nat.le_refl 1
-  | k + 1 => by
-      rw [Nat.pow_succ]
-      have h := one_le_pow_two k
-      omega
-
 /-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。
     仅用 `cases`、`Nat.pow_succ`、`Nat.mul_mod`、`Nat.mod_self`、
     `Nat.mul_zero`、`Nat.zero_mod`、`absurd`、`omega`。
@@ -478,8 +470,8 @@ theorem r7_Titer_seg_closed
         unfold IsOdd
         have hp2 : 2 ^ (s - j) % 2 = 0 := two_pow_mod_two hsub
         have hmod : (3 ^ j * 2 ^ (s - j) * m) % 2 = 0 := by
-          rw [Nat.mul_mod, Nat.mul_mod]
-          simp [hp2, Nat.mul_zero, Nat.zero_mod]
+          rw [Nat.mul_mod, Nat.mul_mod, hp2]
+          simp
         have hm1 : 1 ≤ m := by
           have hodd : IsOdd m := hd.2
           unfold IsOdd at hodd
@@ -502,18 +494,41 @@ theorem r7_Titer_seg_closed
       -- 核心恒等式 3·X = 2·Y：仅用 Nat.pow_succ、Nat.mul_assoc/mul_comm/mul_left_comm
       have hcore : 3 * (3 ^ j * 2 ^ (s - j) * m)
                 = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m) := by
-        have hp3 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ j 3
+        have hp3 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ 3 j
         have hp2 : 2 ^ (s - j) = 2 ^ (s - (j + 1)) * 2 := by
           rw [← Nat.pow_succ]
           congr 1
           omega
         rw [hp3, hp2]
         simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
-      -- 由 3·X = 2·Y 抬到带截断减的目标式：Nat.mul_sub_left_distrib + omega
+     -- 由 3·X = 2·Y 抬到带截断减目标式。omega 不处理含 3^j/2^(s-j) 的
+      -- 非线性乘积，故先 generalize 抽象为 X/Y，再套纯线性引理 key；
+      -- 下界用零依赖单调性引理链经 Nat.le_trans 拼出，不经 omega 触非线性项。
       have hnum : 3 * (3 ^ j * 2 ^ (s - j) * m - 1) + 1
-                = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1) := by
-        rw [Nat.mul_sub_left_distrib, Nat.mul_sub_left_distrib, hcore]
-        omega
+                  = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1) := by
+        generalize hx1 : 3 ^ j * 2 ^ (s - j) * m = X
+        generalize hy1 : 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m = Y
+        have hc : 3 * X = 2 * Y := by rw [← hx1, ← hy1]; exact hcore
+        have hXe : 1 ≤ X := by
+          rw [hx1]
+          have hm1' : 1 ≤ m := by
+            have ho := hd.2
+            unfold IsOdd at ho
+            omega
+          have h1 : 1 ≤ 2 ^ (s - j) := one_le_pow_two (s - j)
+          have h2 : 1 ≤ 2 ^ (s - j) * m :=
+            Nat.le_trans h1 (le_mul_of_one_le_right hm1')
+          have h3 : 1 ≤ 3 ^ j := one_le_pow_three j
+          have h4 : 2 ^ (s - j) * m ≤ 3 ^ j * (2 ^ (s - j) * m) :=
+            le_mul_of_one_le_left h3
+          have h5 : 3 ^ j * (2 ^ (s - j) * m) = 3 ^ j * 2 ^ (s - j) * m :=
+            (Nat.mul_assoc _ _ _).symm
+          exact Nat.le_trans h2 (h5 ▸ h4)
+        have key : ∀ a b : Nat, 3 * a = 2 * b → 1 ≤ a →
+            3 * (a - 1) + 1 = 2 * (b - 1) := by
+          intro a b hab ha
+          omega
+        exact key X Y hc hXe
       -- 除以 2 的化简：仿判绿基线 L48 实测形态，omega 直接处理 (2·Y)/2 形式
       rw [hnum]
       omega
