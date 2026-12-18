@@ -405,19 +405,33 @@ theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
   | succ k' =>
       rw [Nat.pow_succ, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod]
 
-/-- `1 ≤ k` 时 `2 ≤ 2 ^ k`。仅用 `one_le_pow_two`、`Nat.pow_succ`。 -/
+/-- `1 ≤ a` 时 `b ≤ a * b`（乘法单调性的零依赖替身）。
+    仅用 `cases`、`Nat.succ_mul`、`absurd`、`omega`。 -/
+theorem le_mul_of_one_le_left {a b : Nat} (ha : 1 ≤ a) : b ≤ a * b := by
+  cases a with
+  | zero => exact absurd ha (by omega)
+  | succ a' =>
+      rw [Nat.succ_mul]
+      omega
+
+/-- `1 ≤ b` 时 `a ≤ a * b`（同上，另一侧）。
+    仅用 `cases`、`Nat.mul_succ`、`absurd`、`omega`。 -/
+theorem le_mul_of_one_le_right {a b : Nat} (hb : 1 ≤ b) : a ≤ a * b := by
+  cases b with
+  | zero => exact absurd hb (by omega)
+  | succ b' =>
+      rw [Nat.mul_succ]
+      omega
+
+/-- `1 ≤ k` 时 `2 ≤ 2 ^ k`。
+    仅用 `cases`、`Nat.pow_succ`、`decide`、`one_le_pow_two`、`omega`。 -/
 theorem two_le_two_pow {k : Nat} (hk : 1 ≤ k) : 2 ≤ 2 ^ k := by
-  cases' Nat.eq_zero_or_pos (k - 1) with hz hp
-  · -- k - 1 = 0 ⇒ k = 0（因 1 ≤ k 排除），矛盾
-    have : k = 0 := by omega
-    subst this
-    exact absurd hk (by omega)
-  · obtain ⟨j, rfl⟩ := hp   -- k - 1 = j + 1 ⇒ k = j + 2
-    have hk2 : k = j + 1 + 1 := by omega
-    rw [hk2, Nat.pow_succ, Nat.pow_succ]
-    have h1 : 1 ≤ 2 ^ j := one_le_pow_two j
-    have h2 : 1 ≤ 2 := by omega
-    nlinarith
+  cases k with
+  | zero => exact absurd hk (by omega)
+  | succ k' =>
+      rw [Nat.pow_succ, show (2 : Nat) ^ 1 = 2 from by decide]
+      have h1 : 1 ≤ 2 ^ k' := one_le_pow_two k'
+      omega
 
 /-- 段内闭式（R7-3 主件，R6 冻结稿 B 段）。
     设 `Decomp n s m`，对 `j` 归纳，范围 `j + 1 ≤ s`（段内 `j ≤ s − 1`）：
@@ -455,9 +469,12 @@ theorem r7_Titer_seg_closed
           unfold IsOdd at hodd
           omega
         have hge : 2 ≤ 3 ^ j * 2 ^ (s - j) * m := by
-          have h1 : 1 ≤ 3 ^ j := one_le_pow_three j
           have h2 : 2 ≤ 2 ^ (s - j) := two_le_two_pow hsub
-          nlinarith
+          have h3 : 2 ^ (s - j) ≤ 3 ^ j * 2 ^ (s - j) :=
+            le_mul_of_one_le_left (one_le_pow_three j)
+          have h4 : 3 ^ j * 2 ^ (s - j) ≤ 3 ^ j * 2 ^ (s - j) * m :=
+            le_mul_of_one_le_right hm1
+          omega
         omega
       -- 两步展开：Titer (2*(j+1)) n = T (T (Titer (2*j) n))
       have hstep : Titer (2 * (j + 1)) n = T (T (Titer (2 * j) n)) := by
@@ -466,16 +483,23 @@ theorem r7_Titer_seg_closed
             Titer_succ, Titer_succ]
       -- 压缩 T(T x) = (3x+1)/2，再代入 x = 3^j·2^(s-j)·m − 1
       rw [hstep, T_two_step hmid_odd, hx]
-      -- 目标：(3·(3^j·2^(s-j)·m − 1) + 1) / 2 = 3^(j+1)·2^(s-(j+1))·m − 1
-      have hnum : 3 * (3 ^ j * 2 ^ (s - j) * m - 1) + 1
-                = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1) := by
+      -- 核心恒等式 3·X = 2·Y：仅用 Nat.pow_succ、Nat.mul_assoc/mul_comm/mul_left_comm
+      have hcore : 3 * (3 ^ j * 2 ^ (s - j) * m)
+                = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m) := by
         have hp3 : 3 ^ (j + 1) = 3 ^ j * 3 := Nat.pow_succ j 3
         have hp2 : 2 ^ (s - j) = 2 ^ (s - (j + 1)) * 2 := by
           rw [← Nat.pow_succ]
           congr 1
           omega
         rw [hp3, hp2]
-        ring
-      rw [hnum, Nat.mul_div_cancel_left _ (by omega : 0 < 2)]
+        simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+      -- 由 3·X = 2·Y 抬到带截断减的目标式：Nat.mul_sub_left_distrib + omega
+      have hnum : 3 * (3 ^ j * 2 ^ (s - j) * m - 1) + 1
+                = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m - 1) := by
+        rw [Nat.mul_sub_left_distrib, Nat.mul_sub_left_distrib, hcore]
+        omega
+      -- 除以 2 的化简：仿判绿基线 L48 实测形态，omega 直接处理 (2·Y)/2 形式
+      rw [hnum]
+      omega
 
 end Collatz
