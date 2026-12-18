@@ -1,9 +1,12 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✖ [2/9] Building Collatz.Basic (1.1s)
+✖ [2/9] Building Collatz.Basic (1.3s)
 trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/Basic.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.setup.json --json
-error: Collatz/Basic.lean:404:8: `Collatz.one_le_pow_two` has already been declared
-error: Collatz/Basic.lean:480:57: unsolved goals
+error: Collatz/Basic.lean:473:40: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 ^ (s - j) % 2
+in the target expression
+  3 ^ j * 2 ^ (s - j) % 2 % 2 * (m % 2 % 2) % 2 = 0
+
 n s m : Nat
 hd : Decomp n s m
 j : Nat
@@ -13,44 +16,29 @@ hj' : j + 1 ≤ s
 hsub : 1 ≤ s - j
 hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
 hp2 : 2 ^ (s - j) % 2 = 0
-⊢ 3 ^ j * 2 ^ (s - j) * m % 2 = 0
-error: Collatz/Basic.lean:505:46: Type mismatch
-  Nat.pow_succ j 3
-has type
-  j ^ Nat.succ 3 = j ^ 3 * j
-but is expected to have type
-  3 ^ (j + 1) = 3 ^ j * 3
-error: Collatz/Basic.lean:516:8: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 0
-  b ≥ 2
-  a ≥ 0
-  a + b ≥ 0
-where
- a := ↑j
- b := ↑(s - j)
- c := ↑(T (T (Titer (2 * j) n)))
-warning: Collatz/Basic.lean:482:16: This simp argument is unused:
-  hp2
+⊢ 3 ^ j * 2 ^ (s - j) % 2 % 2 * (m % 2 % 2) % 2 = 0
+error: Collatz/Basic.lean:513:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  3 ^ j * 2 ^ (s - j) * m
+in the target expression
+  1 ≤ X
 
-Hint: Omit it from the simp argument list.
-  [apply] simp [Nat.mul_zero, Nat.zero_mod]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:482:21: This simp argument is unused:
-  Nat.mul_zero
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [hp2, Nat.zero_mod]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:482:35: This simp argument is unused:
-  Nat.zero_mod
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [hp2, Nat.mul_zero]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+n s m : Nat
+hd : Decomp n s m
+j : Nat
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hmid_odd : IsOdd (Titer (2 * j) n)
+hstep : Titer (2 * (j + 1)) n = T (T (Titer (2 * j) n))
+hcore : 3 * (3 ^ j * 2 ^ (s - j) * m) = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m)
+X : Nat
+hx1 : 3 ^ j * 2 ^ (s - j) * m = X
+Y : Nat
+hy1 : 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m = Y
+hc : 3 * X = 2 * Y
+⊢ 1 ≤ X
 Some required targets logged failures:
 - Collatz.Basic
 error: build failed

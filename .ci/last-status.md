@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: d3cadfb0806fb4b58963d65b920cc73b8519c272
-- run_id: 50241488910
+- commit: ba27208063c14c4814b25ddc0a77d6ac70c3b415
+- run_id: 50259672467
 
 ## 版本锚点
 ~~~
@@ -18,51 +18,49 @@ exit=1
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-5:error: Collatz/Basic.lean:404:8: `Collatz.one_le_pow_two` has already been declared
-6:error: Collatz/Basic.lean:480:57: unsolved goals
-17:error: Collatz/Basic.lean:505:46: Type mismatch
-23:error: Collatz/Basic.lean:516:8: omega could not prove the goal:
-56:error: build failed
+5:error: Collatz/Basic.lean:473:40: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+20:error: Collatz/Basic.lean:513:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+44:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-error: Collatz/Basic.lean:505:46: Type mismatch
-  Nat.pow_succ j 3
-has type
-  j ^ Nat.succ 3 = j ^ 3 * j
-but is expected to have type
-  3 ^ (j + 1) = 3 ^ j * 3
-error: Collatz/Basic.lean:516:8: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 0
-  b ≥ 2
-  a ≥ 0
-  a + b ≥ 0
-where
- a := ↑j
- b := ↑(s - j)
- c := ↑(T (T (Titer (2 * j) n)))
-warning: Collatz/Basic.lean:482:16: This simp argument is unused:
-  hp2
+error: Collatz/Basic.lean:473:40: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 ^ (s - j) % 2
+in the target expression
+  3 ^ j * 2 ^ (s - j) % 2 % 2 * (m % 2 % 2) % 2 = 0
 
-Hint: Omit it from the simp argument list.
-  [apply] simp [Nat.mul_zero, Nat.zero_mod]
+n s m : Nat
+hd : Decomp n s m
+j : Nat
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hp2 : 2 ^ (s - j) % 2 = 0
+⊢ 3 ^ j * 2 ^ (s - j) % 2 % 2 * (m % 2 % 2) % 2 = 0
+error: Collatz/Basic.lean:513:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  3 ^ j * 2 ^ (s - j) * m
+in the target expression
+  1 ≤ X
 
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:482:21: This simp argument is unused:
-  Nat.mul_zero
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [hp2, Nat.zero_mod]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:482:35: This simp argument is unused:
-  Nat.zero_mod
-
-Hint: Omit it from the simp argument list.
-  [apply] simp [hp2, Nat.mul_zero]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+n s m : Nat
+hd : Decomp n s m
+j : Nat
+ih : j + 1 ≤ s → Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hj : j + 1 + 1 ≤ s
+hj' : j + 1 ≤ s
+hsub : 1 ≤ s - j
+hx : Titer (2 * j) n = 3 ^ j * 2 ^ (s - j) * m - 1
+hmid_odd : IsOdd (Titer (2 * j) n)
+hstep : Titer (2 * (j + 1)) n = T (T (Titer (2 * j) n))
+hcore : 3 * (3 ^ j * 2 ^ (s - j) * m) = 2 * (3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m)
+X : Nat
+hx1 : 3 ^ j * 2 ^ (s - j) * m = X
+Y : Nat
+hy1 : 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m = Y
+hc : 3 * X = 2 * Y
+⊢ 1 ≤ X
 Some required targets logged failures:
 - Collatz.Basic
 error: build failed
