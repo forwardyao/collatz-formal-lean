@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 8789cab8e9beb78b13fa0f0fbfde68e595f65796
-- run_id: 50234691071
+- commit: d3cadfb0806fb4b58963d65b920cc73b8519c272
+- run_id: 50241488910
 
 ## 版本锚点
 ~~~
@@ -18,21 +18,21 @@ exit=1
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-5:error: Collatz/Basic.lean:432:24: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-14:error: Collatz/Basic.lean:464:57: unsolved goals
-25:error: Collatz/Basic.lean:489:46: Type mismatch
-31:error: Collatz/Basic.lean:500:8: omega could not prove the goal:
-64:error: build failed
+5:error: Collatz/Basic.lean:404:8: `Collatz.one_le_pow_two` has already been declared
+6:error: Collatz/Basic.lean:480:57: unsolved goals
+17:error: Collatz/Basic.lean:505:46: Type mismatch
+23:error: Collatz/Basic.lean:516:8: omega could not prove the goal:
+56:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-error: Collatz/Basic.lean:489:46: Type mismatch
+error: Collatz/Basic.lean:505:46: Type mismatch
   Nat.pow_succ j 3
 has type
   j ^ Nat.succ 3 = j ^ 3 * j
 but is expected to have type
   3 ^ (j + 1) = 3 ^ j * 3
-error: Collatz/Basic.lean:500:8: omega could not prove the goal:
+error: Collatz/Basic.lean:516:8: omega could not prove the goal:
 a possible counterexample may satisfy the constraints
   c ≥ 0
   b ≥ 2
@@ -42,21 +42,21 @@ where
  a := ↑j
  b := ↑(s - j)
  c := ↑(T (T (Titer (2 * j) n)))
-warning: Collatz/Basic.lean:466:16: This simp argument is unused:
+warning: Collatz/Basic.lean:482:16: This simp argument is unused:
   hp2
 
 Hint: Omit it from the simp argument list.
   [apply] simp [Nat.mul_zero, Nat.zero_mod]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:466:21: This simp argument is unused:
+warning: Collatz/Basic.lean:482:21: This simp argument is unused:
   Nat.mul_zero
 
 Hint: Omit it from the simp argument list.
   [apply] simp [hp2, Nat.zero_mod]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-warning: Collatz/Basic.lean:466:35: This simp argument is unused:
+warning: Collatz/Basic.lean:482:35: This simp argument is unused:
   Nat.zero_mod
 
 Hint: Omit it from the simp argument list.
