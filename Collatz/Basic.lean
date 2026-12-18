@@ -470,7 +470,10 @@ theorem r7_Titer_seg_closed
         unfold IsOdd
         have hp2 : 2 ^ (s - j) % 2 = 0 := two_pow_mod_two hsub
         have hmod : (3 ^ j * 2 ^ (s - j) * m) % 2 = 0 := by
-          rw [Nat.mul_mod, Nat.mul_mod, hp2]
+          rw [Nat.mul_mod]
+          rw [show (3 ^ j * 2 ^ (s - j)) % 2 =
+                (3 ^ j % 2 * (2 ^ (s - j) % 2)) % 2 from Nat.mul_mod _ _ _]
+          rw [hp2]
           simp
         have hm1 : 1 ≤ m := by
           have hodd : IsOdd m := hd.2
@@ -510,7 +513,7 @@ theorem r7_Titer_seg_closed
         generalize hy1 : 3 ^ (j + 1) * 2 ^ (s - (j + 1)) * m = Y
         have hc : 3 * X = 2 * Y := by rw [← hx1, ← hy1]; exact hcore
         have hXe : 1 ≤ X := by
-          rw [hx1]
+          rw [← hx1]
           have hm1' : 1 ≤ m := by
             have ho := hd.2
             unfold IsOdd at ho
