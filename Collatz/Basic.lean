@@ -2,7 +2,7 @@
   Collatz 形式化线 · 层级 L3 基础定义
   ------------------------------------------------------------------
   基础定义层编译状态：已验证（本机 Lean v4.35.0 下 `lake build` 通过，2026-11-15）。
-  R7-3 交付 3（v4.3，新增 `r7_Titer_seg_closed_end`）**未编译**，一律以 CI 回执为准。
+  R7-3 交付 3（v4.4，修复 v4.3 末段 `hp1` 处 `No goals to be solved` 报错；新增 `r7_Titer_seg_closed_end`）**未本机编译**，一律以 CI 回执为准。
   全仓结论以 CI（.github/workflows/lean.yml）回执为准。
   ------------------------------------------------------------------
 -/
@@ -537,7 +537,7 @@ theorem r7_Titer_seg_closed
       rw [hnum]
       omega
 
-/-- 段末段（R7-3 交付 3，v4.3）：`j = s` 单列，不并入归纳主件。
+/-- 段末段（R7-3 交付 3，v4.4）：`j = s` 单列，不并入归纳主件。
     设 `Decomp n s m`、`1 ≤ s`：`Titer (2 * s) n = 3 ^ s * m - 1`。
     起点取主件 `j = s − 1`，得 `Titer (2*(s−1)) n = 3^(s−1)·2·m − 1`；
     该值经 `s − (s−1) = 1` 化简后为奇，套 `T_two_step` 压两步；
@@ -552,7 +552,7 @@ theorem r7_Titer_seg_closed_end
     r7_Titer_seg_closed hd (s - 1) (by omega)
   have hsub1 : s - (s - 1) = 1 := by omega
   -- 末段 2^(s−(s−1)) 归 1 的具体形态：直接化为 2（不经单幂引理）
-  have hp1 : 2 ^ (s - (s - 1)) = 2 := by rw [hsub1]; decide
+  have hp1 : 2 ^ (s - (s - 1)) = 2 := by rw [hsub1]
   -- 起点值为奇：3^(s−1)·2·m 含因子 2 且 ≥ 2，减 1 为奇
   have hmid_odd : IsOdd (Titer (2 * (s - 1)) n) := by
     rw [hprev, hp1]
