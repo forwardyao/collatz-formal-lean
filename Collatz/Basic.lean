@@ -6,6 +6,7 @@
   ------------------------------------------------------------------
 -/
 import Init
+import Collatz.Arith
 
 namespace Collatz
 
@@ -266,21 +267,6 @@ theorem vseg_eq_one_iff {s m : Nat} (hs : 1 ≤ s) (hm : IsOdd m) :
   只用 v2_succ、Nat.div_add_mod、Nat.pow_succ 与 omega。
   先证「有界版」再去掉界，避免使用强归纳原则（Lean Core 里该原则名称不稳）。 -/
 
-/-- 任意 n 满足 n < 2^n。 -/
-theorem lt_two_pow : ∀ n : Nat, n < 2 ^ n := by
-  intro n
-  induction n with
-  | zero => decide
-  | succ k ih =>
-      rw [Nat.pow_succ]
-      cases k with
-      | zero => decide
-      | succ m =>
-          have h2 : (m + 1) * 2 < 2 ^ (m + 1) * 2 :=
-            Nat.mul_lt_mul_of_pos_right ih (by decide)
-          have h3 : m + 2 ≤ (m + 1) * 2 := by omega
-          omega
-
 /-- n < 2^k 时，2^(v₂ n) ∣ n。对 k 做普通归纳，递归只在 n↦n/2 上下降。 -/
 theorem dvd_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → 2 ^ v2 n ∣ n := by
   induction k with
@@ -328,14 +314,6 @@ theorem dvd_pow_v2 (n : Nat) : 2 ^ v2 n ∣ n :=
 theorem pow_v2_mul_div_self (n : Nat) : n = 2 ^ v2 n * (n / 2 ^ v2 n) := by
   rw [Nat.mul_comm]
   exact (Nat.div_mul_cancel (dvd_pow_v2 n)).symm
-
-/-- 2 的正幂至少为 1。 -/
-theorem one_le_pow_two (j : Nat) : 1 ≤ 2 ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-      rw [Nat.pow_succ]
-      omega
 
 /-- 有界版：n < 2^k 时，n 除尽其 2 幂因子后 v₂ 归零（即奇部为奇数）。 -/
 theorem v2_div_pow_v2_aux {k : Nat} : ∀ n, n < 2 ^ k → v2 (n / 2 ^ v2 n) = 0 := by
@@ -397,48 +375,5 @@ def Titer : Nat → Nat → Nat
 
 /-- `Titer` 的一步展开（`Titer` 本体为结构递归，无自动 simp 引理，故自建）。 -/
 theorem Titer_succ (k : Nat) (n : Nat) : Titer (k + 1) n = T (Titer k n) := rfl
-
-/-! ### R7-3 v4 辅助引理块（替换 v3 同名段） -/
-
-/-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。
-    仅用 `cases`、`Nat.pow_succ`、`Nat.mul_mod`、`Nat.mod_self`、
-    `Nat.mul_zero`、`Nat.zero_mod`、`absurd`、`omega`。
-    （v3 已判绿，原样保留，供替换段自洽。） -/
-theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
-  cases k with
-  | zero => exact absurd hk (by omega)
-  | succ k' =>
-      rw [Nat.pow_succ, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod]
-
-/-- `1 ≤ a` 时 `b ≤ a * b`（乘法单调性的零依赖替身）。
-    仅用 `cases`、`Nat.succ_mul`、`absurd`、`omega`。（v3 已判绿，原样保留。） -/
-theorem le_mul_of_one_le_left {a b : Nat} (ha : 1 ≤ a) : b ≤ a * b := by
-  cases a with
-  | zero => exact absurd ha (by omega)
-  | succ a' =>
-      rw [Nat.succ_mul]
-      omega
-
-/-- `1 ≤ b` 时 `a ≤ a * b`（同上，另一侧）。
-    仅用 `cases`、`Nat.mul_succ`、`absurd`、`omega`。（v3 已判绿，原样保留。） -/
-theorem le_mul_of_one_le_right {a b : Nat} (hb : 1 ≤ b) : a ≤ a * b := by
-  cases b with
-  | zero => exact absurd hb (by omega)
-  | succ b' =>
-      rw [Nat.mul_succ]
-      omega
-
-/-- `1 ≤ k` 时 `2 ≤ 2 ^ k`。
-    v4 修复：删除 v3 的 `rw [show 2 = 2 ^ 1, …]` 脆弱重写；改为
-    `Nat.pow_succ` 展开目标为 `2 ≤ 2 ^ k' * 2`，再以 `one_le_pow_two k'`
-    供 `omega` 收尾（线性常数乘法目标，omega 可判定）。
-    仅用 `cases`、`Nat.pow_succ`、`absurd`、`omega`。 -/
-theorem two_le_two_pow {k : Nat} (hk : 1 ≤ k) : 2 ≤ 2 ^ k := by
-  cases k with
-  | zero => exact absurd hk (by omega)
-  | succ k' =>
-      rw [Nat.pow_succ]
-      have h1 : 1 ≤ 2 ^ k' := one_le_pow_two k'
-      omega
 
 end Collatz
