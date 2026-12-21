@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 240b52f458a8c8dbfda9ca25fa1d1db421e25ca7
-- run_id: 50730781343
+- commit: b8375c2f65cdcea7b9555b98ee5485550c87f23c
+- run_id: 50737448502
 
 ## 版本锚点
 ~~~
@@ -31,21 +31,14 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/10] Built Collatz.Basic (661ms)
-✔ [3/10] Built Collatz.R5Agg (691ms)
-✔ [4/10] Built Collatz.R2Seg (921ms)
-⚠ [5/10] Built Collatz.R7Seg (1.2s)
-warning: Collatz/R7Seg.lean:152:15: This simp argument is unused:
-  Nat.mul_assoc
-
-Hint: Omit it from the simp argument list.
-  [apply] simp only [Nat.mul_comm, Nat.mul_left_comm]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [6/10] Built Collatz.R1Chain (1.0s)
-✔ [7/10] Built Collatz.RiseRun (1.8s)
-✔ [8/10] Built Collatz.Q4S2 (327ms)
-✔ [9/10] Built Collatz (172ms)
+✔ [2/10] Built Collatz.Basic (916ms)
+✔ [3/10] Built Collatz.R5Agg (634ms)
+✔ [4/10] Built Collatz.R2Seg (1.0s)
+✔ [5/10] Built Collatz.R7Seg (1.4s)
+✔ [6/10] Built Collatz.R1Chain (1.6s)
+✔ [7/10] Built Collatz.RiseRun (1.7s)
+✔ [8/10] Built Collatz.Q4S2 (423ms)
+✔ [9/10] Built Collatz (207ms)
 Build completed successfully (10 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
