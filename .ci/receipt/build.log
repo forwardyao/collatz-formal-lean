@@ -1,10 +1,15 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/9] Built Collatz.Basic (1.4s)
-✔ [3/9] Built Collatz.R5Agg (813ms)
-✔ [4/9] Built Collatz.R2Seg (1.0s)
-✔ [5/9] Built Collatz.R1Chain (1.5s)
-✔ [6/9] Built Collatz.RiseRun (1.6s)
-✔ [7/9] Built Collatz.Q4S2 (504ms)
-✔ [8/9] Built Collatz (203ms)
-Build completed successfully (9 jobs).
+✖ [2/9] Building Collatz.Basic (1.2s)
+trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/Basic.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.setup.json --json
+error: Collatz/Basic.lean:555:53: No goals to be solved
+warning: Collatz/Basic.lean:587:15: This simp argument is unused:
+  Nat.mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.mul_comm, Nat.mul_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Collatz.Basic
+error: build failed
