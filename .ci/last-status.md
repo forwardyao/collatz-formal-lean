@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: cbdc783de9fe7082f07d8058c890e74941ef45f5
-- run_id: 50715922626
+- commit: 0ab106285c9d3b279f8f86f6d8315ad30f051c3f
+- run_id: 50720877331
 
 ## 版本锚点
 ~~~
@@ -10,24 +10,27 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=1
-exit=1
+exit=0
+exit=0
 ~~~
 ## olean 产物清单
 ~~~
+.lake/build/lib/lean/Collatz.olean
+.lake/build/lib/lean/Collatz/Basic.olean
+.lake/build/lib/lean/Collatz/Q4S2.olean
+.lake/build/lib/lean/Collatz/R1Chain.olean
+.lake/build/lib/lean/Collatz/R2Seg.olean
+.lake/build/lib/lean/Collatz/R5Agg.olean
+.lake/build/lib/lean/Collatz/RiseRun.olean
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-5:error: Collatz/Basic.lean:555:53: No goals to be solved
-15:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✖ [2/9] Building Collatz.Basic (1.2s)
-trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/Basic.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/Basic.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/Basic.setup.json --json
-error: Collatz/Basic.lean:555:53: No goals to be solved
+⚠ [2/9] Built Collatz.Basic (1.2s)
 warning: Collatz/Basic.lean:587:15: This simp argument is unused:
   Nat.mul_assoc
 
@@ -35,17 +38,34 @@ Hint: Omit it from the simp argument list.
   [apply] simp only [Nat.mul_comm, Nat.mul_left_comm]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-Some required targets logged failures:
-- Collatz.Basic
-error: build failed
+✔ [3/9] Built Collatz.R5Agg (841ms)
+✔ [4/9] Built Collatz.R2Seg (1.3s)
+✔ [5/9] Built Collatz.R1Chain (1.6s)
+✔ [6/9] Built Collatz.RiseRun (1.0s)
+✔ [7/9] Built Collatz.Q4S2 (400ms)
+✔ [8/9] Built Collatz (187ms)
+Build completed successfully (9 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
-1:Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
 ~~~
 ## test.log 尾部 60 行
 ~~~
-Collatz/Test.lean:12:0: error: object file '/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/RiseRun.olean' of module Collatz.RiseRun does not exist
+"H1 ok: 20000 odds, no counterexample"
+"H2 ok: 20000 odds, no counterexample"
+"H3 ok: 3000 odds x all rise steps"
+[(1, 0, 1),
+ (2, 1, 5),
+ (3, 2, 17),
+ (4, 3, 53),
+ (5, 4, 161),
+ (6, 5, 485),
+ (7, 6, 1457),
+ (8, 7, 4373),
+ (9, 8, 13121),
+ (10, 9, 39365),
+ (11, 10, 118097),
+ (12, 11, 354293)]
 ~~~
 ## sorry 清单（应 7 处）
 ~~~
