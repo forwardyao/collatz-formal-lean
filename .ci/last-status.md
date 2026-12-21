@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 0ab106285c9d3b279f8f86f6d8315ad30f051c3f
-- run_id: 50720877331
+- commit: d0af791a37fffdb4dc0e5f39315d6650f908424b
+- run_id: 50727933974
 
 ## 版本锚点
 ~~~
@@ -30,20 +30,13 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-⚠ [2/9] Built Collatz.Basic (1.2s)
-warning: Collatz/Basic.lean:587:15: This simp argument is unused:
-  Nat.mul_assoc
-
-Hint: Omit it from the simp argument list.
-  [apply] simp only [Nat.mul_comm, Nat.mul_left_comm]
-
-Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [3/9] Built Collatz.R5Agg (841ms)
-✔ [4/9] Built Collatz.R2Seg (1.3s)
-✔ [5/9] Built Collatz.R1Chain (1.6s)
-✔ [6/9] Built Collatz.RiseRun (1.0s)
-✔ [7/9] Built Collatz.Q4S2 (400ms)
-✔ [8/9] Built Collatz (187ms)
+✔ [2/9] Built Collatz.Basic (878ms)
+✔ [3/9] Built Collatz.R5Agg (875ms)
+✔ [4/9] Built Collatz.R2Seg (1.1s)
+✔ [5/9] Built Collatz.R1Chain (1.7s)
+✔ [6/9] Built Collatz.RiseRun (2.1s)
+✔ [7/9] Built Collatz.Q4S2 (421ms)
+✔ [8/9] Built Collatz (201ms)
 Build completed successfully (9 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
