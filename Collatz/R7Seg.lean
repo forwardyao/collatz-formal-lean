@@ -149,7 +149,7 @@ theorem r7_Titer_seg_closed_end
       congr 1
       omega
     rw [hp3]
-    simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    simp only [Nat.mul_comm, Nat.mul_left_comm]
   -- 由 3·X = 2·Y 抬到带截断减目标式（抽象为 X/Y，套纯线性 key）
   have hnum : 3 * (3 ^ (s - 1) * 2 * m - 1) + 1 = 2 * (3 ^ s * m - 1) := by
     generalize hx1 : 3 ^ (s - 1) * 2 * m = X
