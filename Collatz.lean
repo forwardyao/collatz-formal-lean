@@ -1,4 +1,5 @@
 import Collatz.Basic
+import Collatz.Arith
 import Collatz.RiseRun
 import Collatz.Q4S2
 import Collatz.R1Chain
