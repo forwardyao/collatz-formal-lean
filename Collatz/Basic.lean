@@ -1,7 +1,8 @@
 /-
   Collatz 形式化线 · 层级 L3 基础定义
   ------------------------------------------------------------------
-  编译状态：已验证。本机 Lean v4.35.0 下 `lake build` 通过（2026-11-15）。
+  基础定义层编译状态：已验证（本机 Lean v4.35.0 下 `lake build` 通过，2026-11-15）。
+  R7-3 交付 3（v4.3，新增 `r7_Titer_seg_closed_end`）**未编译**，一律以 CI 回执为准。
   全仓结论以 CI（.github/workflows/lean.yml）回执为准。
   ------------------------------------------------------------------
 -/
@@ -535,5 +536,80 @@ theorem r7_Titer_seg_closed
       -- 除以 2 的化简：仿判绿基线 L48 实测形态，omega 直接处理 (2·Y)/2 形式
       rw [hnum]
       omega
+
+/-- 段末段（R7-3 交付 3，v4.3）：`j = s` 单列，不并入归纳主件。
+    设 `Decomp n s m`、`1 ≤ s`：`Titer (2 * s) n = 3 ^ s * m - 1`。
+    起点取主件 `j = s − 1`，得 `Titer (2*(s−1)) n = 3^(s−1)·2·m − 1`；
+    该值经 `s − (s−1) = 1` 化简后为奇，套 `T_two_step` 压两步；
+    核心恒等式改以 `3^s = 3^(s−1)·3` 展开，末段 `2^(s−j)` 归 1。
+    与归纳步的差别全在截断减法：`j = s` 时 `s − j` 归零，不能沿用中间式。 -/
+theorem r7_Titer_seg_closed_end
+    {n s m : Nat} (hd : Decomp n s m) (hs : 1 ≤ s) :
+    Titer (2 * s) n = 3 ^ s * m - 1 := by
+  -- 起点：主件取 j = s − 1
+  have hprev : Titer (2 * (s - 1)) n
+      = 3 ^ (s - 1) * 2 ^ (s - (s - 1)) * m - 1 :=
+    r7_Titer_seg_closed hd (s - 1) (by omega)
+  have hsub1 : s - (s - 1) = 1 := by omega
+  -- 末段 2^(s−(s−1)) 归 1 的具体形态：直接化为 2（不经单幂引理）
+  have hp1 : 2 ^ (s - (s - 1)) = 2 := by rw [hsub1]; decide
+  -- 起点值为奇：3^(s−1)·2·m 含因子 2 且 ≥ 2，减 1 为奇
+  have hmid_odd : IsOdd (Titer (2 * (s - 1)) n) := by
+    rw [hprev, hp1]
+    unfold IsOdd
+    have hmod : (3 ^ (s - 1) * 2 * m) % 2 = 0 := by
+      rw [Nat.mul_mod]
+      rw [show (3 ^ (s - 1) * 2) % 2
+            = (3 ^ (s - 1) % 2 * (2 % 2)) % 2 from Nat.mul_mod _ _ _]
+      rw [Nat.mod_self, Nat.mul_zero, Nat.zero_mod, Nat.zero_mul, Nat.zero_mod]
+    have hm1 : 1 ≤ m := by
+      have hodd : IsOdd m := hd.2
+      unfold IsOdd at hodd
+      omega
+    have hge : 2 ≤ 3 ^ (s - 1) * 2 * m := by
+      have h1 : 1 ≤ 3 ^ (s - 1) := one_le_pow_three (s - 1)
+      have h2 : 2 ≤ 3 ^ (s - 1) * 2 := le_mul_of_one_le_left h1
+      have h3 : 3 ^ (s - 1) * 2 ≤ 3 ^ (s - 1) * 2 * m :=
+        le_mul_of_one_le_right hm1
+      omega
+    omega
+  -- 两步展开：Titer (2*s) n = T (T (Titer (2*(s−1)) n))
+  have hstep : Titer (2 * s) n = T (T (Titer (2 * (s - 1)) n)) := by
+    have h2s : 2 * s = 2 * (s - 1) + 1 + 1 := by omega
+    rw [h2s, Titer_succ, Titer_succ]
+  -- 核心恒等式 3·X = 2·Y（末段以 3^s = 3^(s−1)·3 展开）
+  have hcore : 3 * (3 ^ (s - 1) * 2 * m) = 2 * (3 ^ s * m) := by
+    have hp3 : 3 ^ s = 3 ^ (s - 1) * 3 := by
+      rw [← Nat.pow_succ]
+      congr 1
+      omega
+    rw [hp3]
+    simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+  -- 由 3·X = 2·Y 抬到带截断减目标式（抽象为 X/Y，套纯线性 key）
+  have hnum : 3 * (3 ^ (s - 1) * 2 * m - 1) + 1 = 2 * (3 ^ s * m - 1) := by
+    generalize hx1 : 3 ^ (s - 1) * 2 * m = X
+    generalize hy1 : 3 ^ s * m = Y
+    have hc : 3 * X = 2 * Y := by rw [← hx1, ← hy1]; exact hcore
+    have hXe : 1 ≤ X := by
+      rw [← hx1]
+      have hm1 : 1 ≤ m := by
+        have hodd : IsOdd m := hd.2
+        unfold IsOdd at hodd
+        omega
+      have h1 : 1 ≤ 3 ^ (s - 1) := one_le_pow_three (s - 1)
+      have h2 : 1 ≤ 3 ^ (s - 1) * 2 :=
+        Nat.le_trans (show 1 ≤ 2 from by decide) (le_mul_of_one_le_left h1)
+      exact Nat.le_trans h2 (le_mul_of_one_le_right hm1)
+    have key : ∀ a b : Nat, 3 * a = 2 * b → 1 ≤ a →
+        3 * (a - 1) + 1 = 2 * (b - 1) := by
+      intro a b hab ha
+      omega
+    exact key X Y hc hXe
+  rw [hstep, T_two_step hmid_odd, hprev, hp1, hnum]
+  -- 除以 2 的化简：末段 (2·(3^s·m − 1)) / 2 = 3^s·m − 1
+  have hfin : (2 * (3 ^ s * m - 1)) / 2 = 3 ^ s * m - 1 := by
+    generalize hy2 : 3 ^ s * m = Y
+    omega
+  exact hfin
 
 end Collatz
