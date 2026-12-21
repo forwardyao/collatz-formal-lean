@@ -114,7 +114,7 @@ jobs:
             echo '~~~'
             tail -60 test.log 2>/dev/null || echo "(未取)"
             echo '~~~'
-            echo "## sorry 清单（应 7 处）"
+            echo "## sorry 清单（以下为实际命中行，目标 0 处）"
             echo '~~~'
             cat sorry_list.txt 2>/dev/null || echo "(未取)"
             echo '~~~'
@@ -133,7 +133,7 @@ jobs:
           fi
           V=$(sed -n 's/.*[Vv]ersion \([0-9][0-9.]*\).*/\1/p' version.txt 2>/dev/null | head -1)
           if [ -z "$V" ]; then V="未取"; fi
-          echo "RECEIPT build=$B test=$T sorry=$S ver=$V err=$E" | tee receipt.txt
+          echo "RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E | tee receipt.txt
 
           # C3：四份回执文件化落地（超过 400KB 只留尾部，避免仓库膨胀）
           mkdir -p .ci/receipt
@@ -155,7 +155,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "回执无变化，不提交"
           else
-            git commit -m "ci: RECEIPT build=$B test=$T sorry=$S ver=$V err=$E [skip ci]"
+            git commit -m "ci: RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E [skip ci]"
             git push
           fi
 
