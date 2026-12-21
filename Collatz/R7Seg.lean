@@ -1,10 +1,8 @@
---
-  Collatz 形式化仓库 · R7 段（自 Collatz/Basic.lean 拆出）
-  ---------------------------------------------------------------
-  本文件承载 R7-3 已判绿的两条定理：段内闭式 r7_Titer_seg_closed
-  与末段 r7_Titer_seg_closed_end。全部基础定义与引理经 import Collatz.Basic 取得，
-  本件不含任何占位符、公理声明或外部数学库依赖。构建由 lake 自动收集 Collatz/*。
---
+-- Collatz 形式化仓库 · R7 段（自 Collatz/Basic.lean 拆出）
+-- ---------------------------------------------------------------
+-- 本文件承载 R7-3 已判绿的两条定理：段内闭式 r7_Titer_seg_closed
+-- 与末段 r7_Titer_seg_closed_end。全部基础定义与引理经 import Collatz.Basic 取得，
+-- 本件不含任何占位符、公理声明或外部数学库依赖。构建由 lake 自动收集 Collatz/*。
 import Collatz.Basic
 
 namespace Collatz
