@@ -1,0 +1,10 @@
+# Lean / Lake build artifacts
+.lake/
+*.olean
+/test_cache/
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# Note: do NOT ignore .ci/ — CI receipts are version-tracked on purpose
