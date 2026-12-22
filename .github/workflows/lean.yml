@@ -146,9 +146,13 @@ jobs:
           if [ -z "$V" ]; then V="未取"; fi
           echo "RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E" | tee receipt.txt
 
+          # N2b：持久化公理审计原文到 axioms.txt（不改判绿逻辑）
+          grep -nE 'depends on axioms|sorryAx' test.log > axioms.txt 2>/dev/null
+          echo "[N2b] axioms_lines=$(wc -l < axioms.txt 2>/dev/null)"          
+
           # C3：四份回执文件化落地（超过 400KB 只留尾部，避免仓库膨胀）
           mkdir -p .ci/receipt
-          for f in version.txt oleans.txt build.log build.exit test.log test.exit sorry_list.txt receipt.txt; do
+          for f in version.txt oleans.txt build.log build.exit test.log test.exit sorry_list.txt receipt.txt axioms.txt; do
             if [ -f "$f" ]; then
               if [ "$(wc -c < "$f")" -gt 409600 ]; then
                 { echo "[CI] 原文件超过 400KB，仅保留尾部 1500 行"; tail -1500 "$f"; } > ".ci/receipt/$f"
@@ -184,6 +188,7 @@ jobs:
             test.exit
             sorry_list.txt
             receipt.txt
+            axioms.txt
 
       - name: 判定
         if: always()
