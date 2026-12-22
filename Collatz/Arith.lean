@@ -30,7 +30,7 @@ theorem one_le_pow_two (j : Nat) : 1 ≤ 2 ^ j := by
       rw [Nat.pow_succ]
       omega
 
-/-- R7-3 v4 辅助引理块（替换 v3 同名段） -/
+/-! ### R7-3 v4 辅助引理块（替换 v3 同名段） -/
 
 /-- 正指数的 2 的幂为偶：`1 ≤ k` 时 `2 ^ k % 2 = 0`。 -/
 theorem two_pow_mod_two {k : Nat} (hk : 1 ≤ k) : 2 ^ k % 2 = 0 := by
