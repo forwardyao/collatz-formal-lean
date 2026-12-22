@@ -133,7 +133,7 @@ jobs:
           fi
           V=$(sed -n 's/.*[Vv]ersion \([0-9][0-9.]*\).*/\1/p' version.txt 2>/dev/null | head -1)
           if [ -z "$V" ]; then V="未取"; fi
-          echo "RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E | tee receipt.txt
+          echo "RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E" | tee receipt.txt
 
           # C3：四份回执文件化落地（超过 400KB 只留尾部，避免仓库膨胀）
           mkdir -p .ci/receipt
