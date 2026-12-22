@@ -201,6 +201,14 @@ jobs:
             echo "结论：未通过。详见 .ci/last-status.md 或本次运行的 lean-receipt artifact。"
             exit 1
           fi
+          S=0
+          if [ -f sorry_list.txt ]; then S=$(wc -l < sorry_list.txt); fi
+          echo "[N3gate] sorry=$S（阈值 0）"
+          if [ "$S" != "0" ]; then
+            echo "[N3gate] 结论：未通过，sorry 计数非零。详见 sorry 清单。"
+            exit 1
+          fi
+          echo "[N3gate] 结论：通过，build/test 均 0 且 sorry=0。"
           
       - name: G6.62a 哨兵判定（test 必须真跑且全绿）
         run: |
