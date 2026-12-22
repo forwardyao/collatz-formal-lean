@@ -185,3 +185,23 @@ jobs:
             echo "结论：未通过。详见 .ci/last-status.md 或本次运行的 lean-receipt artifact。"
             exit 1
           fi
+          
+      - name: G6.62a 哨兵判定（test 必须真跑且全绿）
+        run: |
+          LOG=""
+          for f in test.log .ci/receipt/test.log; do
+            if [ -f "$f" ]; then LOG="$f"; break; fi
+          done
+          A=0
+          if [ -n "$LOG" ]; then
+            if grep -q "GUARD H1 result=ok" "$LOG" \
+               && grep -q "GUARD H3 result=ok" "$LOG" \
+               && ! grep -q "result=FAIL" "$LOG"; then
+              A=1
+            fi
+          fi
+          echo "[G6.62a] log=$LOG test.assert=$A"
+          if [ "$A" != "1" ]; then
+            echo "[G6.62a] FAIL guard sentinels missing in $LOG"
+            exit 1
+          fi
