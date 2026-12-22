@@ -1,8 +1,0 @@
-.lake/build/lib/lean/Collatz.olean
-.lake/build/lib/lean/Collatz/Basic.olean
-.lake/build/lib/lean/Collatz/Q4S2.olean
-.lake/build/lib/lean/Collatz/R1Chain.olean
-.lake/build/lib/lean/Collatz/R2Seg.olean
-.lake/build/lib/lean/Collatz/R5Agg.olean
-.lake/build/lib/lean/Collatz/R7Seg.olean
-.lake/build/lib/lean/Collatz/RiseRun.olean
