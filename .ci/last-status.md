@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: d45a39efc723d44391c429c6b2b5424e9826368b
-- run_id: 50978532000
+- commit: fa89d202bf9fb5574a1fa8cf21fd0f049ef4c6ce
+- run_id: 50981024256
 
 ## 版本锚点
 ~~~
@@ -32,20 +32,21 @@ exit=1
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/11] Built Collatz.Arith (226ms)
-✔ [3/11] Built Collatz.Basic (723ms)
-✔ [4/11] Built Collatz.R5Agg (629ms)
-✔ [5/11] Built Collatz.R2Seg (817ms)
-✔ [6/11] Built Collatz.R1Chain (1.8s)
-✔ [7/11] Built Collatz.R7Seg (1.4s)
-✔ [8/11] Built Collatz.RiseRun (2.2s)
-✔ [9/11] Built Collatz.Q4S2 (360ms)
-✔ [10/11] Built Collatz (161ms)
+✔ [2/11] Built Collatz.Arith (214ms)
+✔ [3/11] Built Collatz.Basic (717ms)
+✔ [4/11] Built Collatz.R5Agg (422ms)
+✔ [5/11] Built Collatz.R2Seg (887ms)
+✔ [6/11] Built Collatz.R7Seg (1.7s)
+✔ [7/11] Built Collatz.R1Chain (1.5s)
+✔ [8/11] Built Collatz.RiseRun (2.1s)
+✔ [9/11] Built Collatz.Q4S2 (370ms)
+✔ [10/11] Built Collatz (153ms)
 Build completed successfully (11 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
-16:Collatz/Test.lean:80:0: error: unexpected token '#'; expected command
+16:Collatz/Test.lean:80:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed`
+17:Collatz/Test.lean:81:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed_end`
 ~~~
 ## test.log 尾部 60 行
 ~~~
@@ -64,7 +65,8 @@ Build completed successfully (11 jobs).
  (10, 9, 39365),
  (11, 10, 118097),
  (12, 11, 354293)]
-Collatz/Test.lean:80:0: error: unexpected token '#'; expected command
+Collatz/Test.lean:80:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed`
+Collatz/Test.lean:81:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed_end`
 "GUARD H1 result=ok n=20000 bound=5000"
 "GUARD H3 result=ok n=3000 bound=5000"
 ~~~
