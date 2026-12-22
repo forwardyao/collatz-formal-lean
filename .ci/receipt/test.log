@@ -13,5 +13,6 @@
  (10, 9, 39365),
  (11, 10, 118097),
  (12, 11, 354293)]
+Collatz/Test.lean:80:0: error: unexpected token '#'; expected command
 "GUARD H1 result=ok n=20000 bound=5000"
 "GUARD H3 result=ok n=3000 bound=5000"

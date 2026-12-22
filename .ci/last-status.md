@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 19ab8aff3a88b4b721fffaf757b30fa57b09b0c1
-- run_id: 50975660062
+- commit: d45a39efc723d44391c429c6b2b5424e9826368b
+- run_id: 50978532000
 
 ## 版本锚点
 ~~~
@@ -11,7 +11,7 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ## 退出码（0 为通过）
 ~~~
 exit=0
-exit=0
+exit=1
 ~~~
 ## olean 产物清单
 ~~~
@@ -32,19 +32,20 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/11] Built Collatz.Arith (254ms)
-✔ [3/11] Built Collatz.Basic (702ms)
-✔ [4/11] Built Collatz.R5Agg (752ms)
-✔ [5/11] Built Collatz.R2Seg (944ms)
-✔ [6/11] Built Collatz.R7Seg (1.3s)
-✔ [7/11] Built Collatz.R1Chain (1.5s)
-✔ [8/11] Built Collatz.RiseRun (1.5s)
-✔ [9/11] Built Collatz.Q4S2 (378ms)
-✔ [10/11] Built Collatz (190ms)
+✔ [2/11] Built Collatz.Arith (226ms)
+✔ [3/11] Built Collatz.Basic (723ms)
+✔ [4/11] Built Collatz.R5Agg (629ms)
+✔ [5/11] Built Collatz.R2Seg (817ms)
+✔ [6/11] Built Collatz.R1Chain (1.8s)
+✔ [7/11] Built Collatz.R7Seg (1.4s)
+✔ [8/11] Built Collatz.RiseRun (2.2s)
+✔ [9/11] Built Collatz.Q4S2 (360ms)
+✔ [10/11] Built Collatz (161ms)
 Build completed successfully (11 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~
+16:Collatz/Test.lean:80:0: error: unexpected token '#'; expected command
 ~~~
 ## test.log 尾部 60 行
 ~~~
@@ -63,6 +64,7 @@ Build completed successfully (11 jobs).
  (10, 9, 39365),
  (11, 10, 118097),
  (12, 11, 354293)]
+Collatz/Test.lean:80:0: error: unexpected token '#'; expected command
 "GUARD H1 result=ok n=20000 bound=5000"
 "GUARD H3 result=ok n=3000 bound=5000"
 ~~~
