@@ -77,8 +77,8 @@ def findCounter (lo hi bound : Nat) : List Nat :=
 
 end Guard
 
-# print axioms Collatz.r7_Titer_seg_closed
-# print axioms Collatz.r7_Titer_seg_closed_end
+#print axioms Collatz.r7_Titer_seg_closed
+#print axioms Collatz.r7_Titer_seg_closed_end
 
 #eval if Guard.findCounter 1 20001 5000 == []
   then "GUARD H1 result=ok n=20000 bound=5000"
