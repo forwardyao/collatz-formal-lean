@@ -1,0 +1,2 @@
+16:'Collatz.r7_Titer_seg_closed' depends on axioms: [propext, Quot.sound]
+17:'Collatz.r7_Titer_seg_closed_end' depends on axioms: [propext, Quot.sound]
