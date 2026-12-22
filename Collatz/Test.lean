@@ -56,3 +56,31 @@ def mersenneRows : List (Nat × Nat × Nat) :=
 #eval if badH2.isEmpty then "H2 ok: 20000 odds, no counterexample" else toString (badH2.take 5)
 #eval if badH3.isEmpty then "H3 ok: 3000 odds x all rise steps" else toString (badH3.take 5)
 #eval mersenneRows
+
+/- ===== G6.62a 独立自检段：与上方代码无关，故意独立重写用于交叉核对 ===== -/
+
+namespace Guard
+
+/-- 一步 Collatz 迭代。与库内定义无关，故意不引用库。 -/
+def step (n : Nat) : Nat :=
+  if n % 2 = 0 then n / 2 else 3 * n + 1
+
+/-- 从 x 出发、在 steps 步内是否曾取到 1。结构递归，不用 partial。 -/
+def everHitOne : Nat → Nat → Bool
+  | 0, _ => false
+  | k+1, x => x == 1 || everHitOne k (step x)
+
+/-- [lo, hi) 中在 bound 步内回不到 1 的数。 -/
+def findCounter (lo hi bound : Nat) : List Nat :=
+  let ks := List.range (hi - lo)
+  (List.filter (fun k => !everHitOne bound (lo + k)) ks).map (fun k => lo + k)
+
+end Guard
+
+#eval if Guard.findCounter 1 20001 5000 == []
+  then "GUARD H1 result=ok n=20000 bound=5000"
+  else "GUARD H1 result=FAIL " ++ toString (Guard.findCounter 1 20001 5000)
+
+#eval if Guard.findCounter 1 3001 5000 == []
+  then "GUARD H3 result=ok n=3000 bound=5000"
+  else "GUARD H3 result=FAIL " ++ toString (Guard.findCounter 1 3001 5000)
