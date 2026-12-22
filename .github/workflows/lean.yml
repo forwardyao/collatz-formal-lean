@@ -205,3 +205,32 @@ jobs:
             echo "[G6.62a] FAIL guard sentinels missing in $LOG"
             exit 1
           fi
+      - name: G6.63a 公理审计判定
+        if: always()
+        run: |
+          set +e
+          LOG=""
+          for f in test.log .ci/receipt/test.log; do
+            if [ -f "$f" ]; then LOG="$f"; break; fi
+          done
+          if [ -z "$LOG" ]; then
+            echo "[G6.63a] FAIL no test.log found"
+            exit 1
+          fi
+          N=$(grep -c "depends on axioms" "$LOG" 2>/dev/null || true)
+          if [ -z "$N" ]; then N=0; fi
+          echo "[G6.63a] axioms_lines=$N log=$LOG"
+          if [ "$N" = "0" ]; then
+            echo "[G6.63a] FAIL no '#print axioms' output in $LOG"
+            exit 1
+          fi
+          if grep -q "sorryAx" "$LOG"; then
+            echo "[G6.63a] FAIL sorryAx detected in $LOG"
+            exit 1
+          fi
+          BAD=$(sed -n 's/.*depends on axioms: //p' "$LOG" | tr -d '[]' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | sort -u | grep -vE '^(propext|Quot\.sound)$' | grep -v '^$' || true)
+          if [ -n "$BAD" ]; then
+            echo "[G6.63a] FAIL non-whitelisted axiom: $BAD"
+            exit 1
+          fi
+          echo "[G6.63a] OK axiom audit passed lines=$N"
