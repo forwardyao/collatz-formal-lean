@@ -73,6 +73,17 @@ jobs:
           cat sorry_list.txt 2>/dev/null
           echo "提醒：sorry 是 warning 不是 error，build 通过不等于证明完成。"
 
+      - name: N3probe 六项口径探底（只打印，不判红）
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          for pat in 'sorry' 'sorryAx' '^[[:space:]]*axiom' 'partial' 'unsafe' 'native_decide'; do
+            c=$(grep -rIE "$pat" Collatz/ 2>/dev/null | wc -l)
+            echo "[N3probe] $pat=$c"
+          done
+          echo "[N3probe] 说明：本步不判红，仅登记底数。"
+          
       - name: 汇总回执（写 .ci/last-status.md 并把结论写进提交信息）
         if: always()
         continue-on-error: true
