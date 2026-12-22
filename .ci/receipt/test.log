@@ -13,7 +13,7 @@
  (10, 9, 39365),
  (11, 10, 118097),
  (12, 11, 354293)]
-Collatz/Test.lean:80:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed`
-Collatz/Test.lean:81:14: error(lean.unknownIdentifier): Unknown constant `Collatz.r7_Titer_seg_closed_end`
+'Collatz.r7_Titer_seg_closed' depends on axioms: [propext, Quot.sound]
+'Collatz.r7_Titer_seg_closed_end' depends on axioms: [propext, Quot.sound]
 "GUARD H1 result=ok n=20000 bound=5000"
 "GUARD H3 result=ok n=3000 bound=5000"
