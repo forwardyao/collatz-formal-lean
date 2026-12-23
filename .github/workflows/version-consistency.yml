@@ -1,0 +1,64 @@
+name: version-consistency
+
+# 断言：tag 名必须等于 lakefile.toml 的 version
+# 发版流程从此多一步：先改 lakefile 的 version，再打同名 tag
+on:
+  push:
+    tags:
+      - '*.*.*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      expected_tag:
+        description: '手动校验用：填一个 tag 名（如 0.1.2）；留空则取最近 tag'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 版本一致性断言
+        env:
+          EXPECTED_TAG: ${{ inputs.expected_tag }}
+        run: |
+          set -uo pipefail
+
+          ver=$(grep -E '^[[:space:]]*version[[:space:]]*=' lakefile.toml | head -1 | sed -E 's/^[^"]*"([^"]+)".*$/\1/')
+          if [ -z "$ver" ]; then
+            echo "::error::lakefile.toml 中未找到 version = \"x.y.z\""
+            exit 1
+          fi
+          echo "lakefile version = $ver"
+
+          if [ -n "${EXPECTED_TAG:-}" ]; then
+            target="$EXPECTED_TAG"
+            src="手动指定"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            target="${GITHUB_REF_NAME}"
+            src="本次 tag"
+          else
+            target=$(git describe --tags --abbrev=0 2>/dev/null || true)
+            src="最近 tag"
+            if [ -z "$target" ]; then
+              echo "::error::仓库内未找到任何 tag，无法比对"
+              exit 1
+            fi
+          fi
+          echo "比对来源 = $src"
+          echo "比对 tag   = $target"
+
+          if [ "$target" != "$ver" ]; then
+            echo "::error::版本不一致：tag=$target，lakefile=$ver"
+            exit 1
+          fi
+          echo "版本一致：$target"
