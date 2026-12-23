@@ -1,10 +1,13 @@
 name: probe-risk-markers
 
-# N3补：统计 axiom / partial / unsafe / native_decide 出现次数
-# 只观察、不判红：计数多少都不会让本 workflow 失败
-# 待底数观察一两轮后，再决定是否加阈值
+# N3 补：统计 axiom / partial / unsafe / native_decide 出现次数，并按阈值判红
+# 阈值：axiom / unsafe / native_decide 必须 0（硬门）；partial 应为 0（软门，>0 仅告警）
+# 判红由 tools/probe_gate.py 执行，阈值以该文件为准；本文件注释仅说明
 
 on:
+  push:
+    paths:
+      - 'Collatz/**'
   workflow_dispatch:
 
 permissions:
@@ -17,10 +20,11 @@ jobs:
       - name: 检出
         uses: actions/checkout@v4
 
-      - name: 计数
+      - name: 计数并判阈值
         run: |
           mkdir -p .ci/receipt
-          python3 tools/gen_modules.py --probe | tee .ci/receipt/probe.txt
+          set -o pipefail
+          python3 tools/probe_gate.py | tee .ci/receipt/probe.txt
 
       - name: 写入 job summary
         if: always()
