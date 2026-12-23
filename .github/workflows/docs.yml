@@ -1,0 +1,52 @@
+name: docs-module-map
+
+# 只读源码，生成 docs/MODULES.md 与 README 受管区块
+# v3：只生成 + 校验 + 打印 diff + 上传 artifact，不提交回仓库
+# 验证通过后，再按指导件第八节打开「提交回仓库」
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Collatz/**'
+
+permissions:
+  contents: read
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 语法自检
+        run: python3 -m py_compile tools/gen_modules.py
+
+      - name: 生成文档
+        run: python3 tools/gen_modules.py
+
+      - name: 校验产物
+        run: |
+          test -s docs/MODULES.md || { echo "::error::docs/MODULES.md 为空或未生成"; exit 1; }
+          echo "--- MODULES.md 行数 ---"
+          wc -l docs/MODULES.md
+          echo "--- MODULES.md 前 40 行 ---"
+          head -40 docs/MODULES.md
+          echo "--- README 变更统计 ---"
+          git diff --stat -- README.md || true
+          echo "--- README 变更明细（前 80 行）---"
+          git diff -- README.md | head -80 || true
+
+      - name: 锚点自检
+        run: python3 tools/gen_modules.py --check-anchors
+
+      - name: 上传 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-generated
+          path: |
+            docs/MODULES.md
+            README.md
+          if-no-files-found: error
