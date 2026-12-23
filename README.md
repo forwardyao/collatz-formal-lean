@@ -36,6 +36,15 @@ The `sorry` check matches a line whose only content is `sorry`, so inline forms
 such as `by sorry` or `:= sorry` are not counted; a zero `sorry` count therefore
 does not prove the absence of placeholders written in that form.
 
+## Releasing
+
+1. Bump `version` in `lakefile.toml`.
+2. Create a tag with the exact same string, no `v` prefix (for example `0.1.3`).
+3. Publish the GitHub Release.
+
+The `version-consistency` workflow fails when the tag and the `lakefile.toml`
+version differ. A `v` prefix counts as a difference.
+
 <!-- BEGIN AUTO-DOCS -->
 ## 项目结构
 
