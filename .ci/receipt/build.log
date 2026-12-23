@@ -1,12 +1,12 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/11] Built Collatz.Arith (287ms)
-✔ [3/11] Built Collatz.Basic (817ms)
-✔ [4/11] Built Collatz.R2Seg (1.4s)
-✔ [5/11] Built Collatz.R1Chain (1.0s)
-✔ [6/11] Built Collatz.R5Agg (601ms)
-✔ [7/11] Built Collatz.R7Seg (2.0s)
-✔ [8/11] Built Collatz.RiseRun (2.4s)
-✔ [9/11] Built Collatz.Q4S2 (427ms)
-✔ [10/11] Built Collatz (213ms)
+✔ [2/11] Built Collatz.Arith (291ms)
+✔ [3/11] Built Collatz.Basic (749ms)
+✔ [4/11] Built Collatz.R5Agg (853ms)
+✔ [5/11] Built Collatz.R2Seg (1.3s)
+✔ [6/11] Built Collatz.R7Seg (1.6s)
+✔ [7/11] Built Collatz.R1Chain (1.2s)
+✔ [8/11] Built Collatz.RiseRun (2.1s)
+✔ [9/11] Built Collatz.Q4S2 (370ms)
+✔ [10/11] Built Collatz (198ms)
 Build completed successfully (11 jobs).
