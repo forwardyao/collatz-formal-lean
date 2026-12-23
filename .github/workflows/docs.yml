@@ -9,6 +9,8 @@ on:
     branches: [main]
     paths:
       - 'Collatz/**'
+      - 'tools/**'
+      - '.github/workflows/docs.yml'
 
 permissions:
   contents: write
