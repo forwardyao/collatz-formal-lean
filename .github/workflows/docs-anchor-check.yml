@@ -1,0 +1,31 @@
+name: docs-anchor-check
+
+# N8：打 tag 时校验 docs/MODULES.md 是否覆盖全部 .lean 模块
+# 缺模块则失败，拦住"tag 指向一份覆盖不全的文档"
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 锚点校验
+        run: python3 tools/gen_modules.py --check-anchors
+
+      - name: 输出可用锚点
+        if: always()
+        run: |
+          echo "### 本次 tag 可引用的文档锚点" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/gen_modules.py --check-anchors >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
