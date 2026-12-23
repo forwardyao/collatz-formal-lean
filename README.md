@@ -32,6 +32,10 @@ Sources carry `sorry` placeholders where results are not yet established.
 The CI pipeline reports the current count; a non-zero count simply means the
 work is unfinished.
 
+The `sorry` check matches a line whose only content is `sorry`, so inline forms
+such as `by sorry` or `:= sorry` are not counted; a zero `sorry` count therefore
+does not prove the absence of placeholders written in that form.
+
 <!-- BEGIN AUTO-DOCS -->
 ## 项目结构
 
