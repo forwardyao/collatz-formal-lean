@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -33,6 +33,9 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -uo pipefail
+          exec > >(tee -a "$GITHUB_STEP_SUMMARY") 2>&1
+          echo "### 版本一致性校验"
+          echo ""
 
           ver=$(grep -E '^[[:space:]]*version[[:space:]]*=' lakefile.toml | head -1 | sed -E 's/^[^"]*"([^"]+)".*$/\1/')
           if [ -z "$ver" ]; then
