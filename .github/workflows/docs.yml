@@ -1,8 +1,7 @@
 name: docs-module-map
 
-# 只读源码，生成 docs/MODULES.md 与 README 受管区块
-# v3：只生成 + 校验 + 打印 diff + 上传 artifact，不提交回仓库
-# 验证通过后，再按指导件第八节打开「提交回仓库」
+# 读源码 → 生成 docs/MODULES.md 与 README 受管区块 → 自动提交回 main
+# v4：打开自动提交（contents: write）
 
 on:
   workflow_dispatch:
@@ -12,7 +11,11 @@ on:
       - 'Collatz/**'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: docs-module-map
+  cancel-in-progress: true
 
 jobs:
   gen:
@@ -34,8 +37,6 @@ jobs:
           wc -l docs/MODULES.md
           echo "--- MODULES.md 前 40 行 ---"
           head -40 docs/MODULES.md
-          echo "--- README 变更统计 ---"
-          git diff --stat -- README.md || true
           echo "--- README 变更明细（前 80 行）---"
           git diff -- README.md | head -80 || true
 
@@ -50,3 +51,21 @@ jobs:
             docs/MODULES.md
             README.md
           if-no-files-found: error
+
+      - name: 提交回仓库
+        run: |
+          set -e
+          if [ -z "$(git status --porcelain -- docs/MODULES.md README.md)" ]; then
+            echo "两个产物均无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main
+          git add docs/MODULES.md README.md
+          git commit -m "docs: auto-generate module map and README block"
+          git push origin HEAD:refs/heads/main || {
+            echo "push 被拒，rebase 后重试"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:refs/heads/main
+          }
