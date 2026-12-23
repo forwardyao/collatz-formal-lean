@@ -2,11 +2,14 @@ name: docs-anchor-check
 
 # N8：打 tag 时校验 docs/MODULES.md 是否覆盖全部 .lean 模块
 # 缺模块则失败，拦住"tag 指向一份覆盖不全的文档"
+# 网页发布 Release 不会触发 tag 的 push 事件，故同时监听 release published
 
 on:
   push:
     tags:
       - '*.*.*'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
