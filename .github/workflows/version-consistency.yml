@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_tag:
-        description: '手动校验用：填一个 tag 名（如 0.1.2）；留空则取最近 tag'
+        description: '手动校验用：填一个 tag 名（如 0.1.2）；留空取最近 tag，版本已改但尚未打 tag 时会判红'
         required: false
         default: ''
 
@@ -30,6 +30,7 @@ jobs:
       - name: 版本一致性断言
         env:
           EXPECTED_TAG: ${{ inputs.expected_tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -uo pipefail
 
@@ -43,17 +44,22 @@ jobs:
           if [ -n "${EXPECTED_TAG:-}" ]; then
             target="$EXPECTED_TAG"
             src="手动指定"
+          elif [ -n "${RELEASE_TAG:-}" ]; then
+            target="$RELEASE_TAG"
+            src="本次 release"
           elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             target="${GITHUB_REF_NAME}"
             src="本次 tag"
           else
             target=$(git describe --tags --abbrev=0 2>/dev/null || true)
             src="最近 tag"
-            if [ -z "$target" ]; then
-              echo "::error::仓库内未找到任何 tag，无法比对"
-              exit 1
-            fi
           fi
+
+          if [ -z "${target:-}" ]; then
+            echo "::error::无法确定要比对的 tag：手动未填、非 release 事件、仓库内也没有任何 tag"
+            exit 1
+          fi
+
           echo "比对来源 = $src"
           echo "比对 tag   = $target"
 
