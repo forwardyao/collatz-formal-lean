@@ -1,6 +1,6 @@
 # CI 判据说明
 
-本文件拆解仓库内五条工作流的**触发条件、判据与回执位置**。
+本文件拆解仓库内六条工作流的**触发条件、判据与回执位置**。
 本地构建与测试的常用命令见 [`README.md`](../README.md) 的"本地构建与测试"章节，此处不重复；`checks/` 目录的留证脚本定位见 [`checks/README.md`](../checks/README.md)。
 
 ## 一、总览
@@ -12,6 +12,7 @@
 | `docs.yml` | `docs-module-map` | push 到 `main` 且改动 `Collatz/**`、`tools/**` 或本工作流；手动 | `contents: write` | `docs/MODULES.md` 为空或未生成；`py_compile` 或锚点自检失败 |
 | `docs-anchor-check.yml` | `docs-anchor-check` | push 形如 `x.y.z` 的 tag；release 发布；手动 | `contents: read` | `docs/MODULES.md` 未覆盖全部 `.lean` 模块 |
 | `version-consistency.yml` | `version-consistency` | push 形如 `x.y.z` 的 tag；release 发布；手动 | `contents: read` | tag 名与 `lakefile.toml` 的 `version` 不一致；无法确定比对 tag |
+| `ci-status-sentinel.yml` | `ci-status-sentinel` | 每日定时；手动（不在 push 上触发） | `contents: write` | 缺回执文件；缺 `docs/CI-STATUS.md`；台账区块标记或行名被改坏；自动提交／推送失败 |
 
 ## 二、逐条判据拆解
 
@@ -50,6 +51,18 @@
 断言**tag 名必须等于 `lakefile.toml` 的 `version`**。比对来源按优先级取：手动填的 `expected_tag` → 本次 release 的 tag → 本次 push 的 tag → 仓库最近一个 tag；四者都取不到则判红。
 由此发版流程固定为两步且顺序不可换：**先改 `lakefile.toml` 的 `version`，再打同名 tag**。手动运行时若版本已改但尚未打 tag，会判红——这是设计意图，不是误报。
 
+### 6. `ci-status-sentinel.yml`（`ci-status-sentinel`）
+
+防**文档滞后**的自动同步器：读取 `.ci/receipt/receipt.txt` 与 `.ci/receipt/oleans.txt` 的实时值，重写 `docs/CI-STATUS.md` 中 `CI-STATUS-BEGIN／END` 区块的"值"列（`build_exit`、`test_exit`、`sorry_count`、`olean_count`、`synced_at`），值有变化就以 `github-actions[bot]` 身份提交回默认分支。
+
+判据边界（有意这么切）：
+
+- **数值滞后不判红，自动改**：台账值与实时回执不等时，改完在日志留一条 `::warning::台账曾滞后 key：原=X 实时=Y`。数值本身机器已判定，为它长期挂一盏红灯只会让人学会忽略红灯。
+- **只有结构性故障判红**：缺回执文件、缺台账、区块标记或行名被改坏（机械改写会失准）、自动提交或推送失败。这类问题人必须看一眼。
+- **只告警**：`.ci/receipt/` 距上次提交超过 `STALE_DAYS`（现为 14 天）输出 `::warning::`。长期无 push 时回执本来就没有新内容可比，不该判红。
+- **自动写回**：权限 `contents: write`。用默认 `GITHUB_TOKEN` 提交不会触发新的工作流运行，提交信息另带 `[skip ci]` 作为第二重保险，因此不会与 `lean-build` 形成互相触发的循环；本工作流自身也只在定时与手动上触发，不在 push 上触发。
+- `schedule` 只在**默认分支**上生效，GitHub 对长期不活跃仓库的定时任务可能延迟或暂停；首次合并进 `main` 后用手动运行即可立即验证。
+
 ## 三、回执在哪里看
 
 | 位置 | 内容 |
@@ -61,13 +74,12 @@
 已确认在位的回执文件：`build.exit`（正文 `exit=0`，blob `9200c2a7…`）、`test.exit`（正文 `exit=0`）、`build.log`、`test.log`、`oleans.txt`、`sorry_list.txt`（0 字节）。
 探针（probe）的结论只写进 job summary 并上传 artifact `probe-receipt`，`.ci/receipt/` 下**没有** `probe.txt`，去那个目录页找它会找不到。完整清单以目录页实际显示为准。
 
-## 四、判据现状（截至 2026-12-24）
+## 四、人工观察项（截至 2026-12-24）
+
+本表只登记**无法由每次运行自动判定**的观察结论。机器可判项（build／test 退出码、`sorry` 计数、olean 清单条数、版本一致性比对结果）一律不在本文登记状态：实时值以 `.ci/receipt/` 下的回执为准，台账 [`CI-STATUS.md`](CI-STATUS.md) 由 `ci-status-sentinel` 每日自动同步，**人不填写数值**。
 
 | 项 | 状态 | 依据 |
 | --- | --- | --- |
-| build／test 退出码 | **已验证为 0** | 直接读取 `build.exit`／`test.exit` 正文，两条均为 `exit=0` |
-| `sorry` 计数 | **已验证为 0** | `sorry_list.txt` 为 0 字节 |
-| olean 产物清单 | **文件在位** | `oleans.txt` 存在且非空；具体条数两处记录不一致，未逐条核读，以文件页正文为准 |
-| `version-consistency` 的 tag／release 自动触发 | **尚无真实自动回执** | 待下次发版（拟 `0.1.3`）自然验证 |
+| `version-consistency` 的 tag／release 自动触发 | **已验证自动触发成功** | Release `0.1.3` 自动触发本工作流 Run #5（ID `51489940409`）成功；同一事件下 `docs-anchor-check` Run #4（ID `51489940421`）亦成功 |
 | `probe` 判红分支 | **未做用例验证** | 造用例需改 `.lean` 源码，主动不做，等真实超标自然验证 |
 | Node.js 20 弃用告警 | **已消除** | `@v4` 时代的 Run #130 有告警，升 `@v7` 后 Run #131 无告警 |
