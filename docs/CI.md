@@ -53,11 +53,13 @@
 
 ### 6. `ci-status-sentinel.yml`（`ci-status-sentinel`）
 
-防**文档滞后**的自动同步器：读取 `.ci/receipt/receipt.txt` 与 `.ci/receipt/oleans.txt` 的实时值，重写 `docs/CI-STATUS.md` 中 `CI-STATUS-BEGIN／END` 区块的"值"列（`build_exit`、`test_exit`、`sorry_count`、`olean_count`、`synced_at`），值有变化就以 `github-actions[bot]` 身份提交回默认分支。
+防**文档滞后**的自动同步器：读取 `.ci/receipt/receipt.txt` 与 `.ci/receipt/oleans.txt` 的实时值，重写 `docs/CI-STATUS.md` 中 `CI-STATUS-BEGIN／END` 区块的"值"列（`build_exit`、`test_exit`、`sorry_count`、`olean_count`、`synced_at`）；四项业务值只要有一项与台账不一致，就改写并以 `github-actions[bot]` 身份提交回默认分支。
 
 判据边界（有意这么切）：
 
+- **四项业务值全部一致时不改写本文件、不产生提交**：脚本先比对 `build_exit`、`test_exit`、`sorry_count`、`olean_count` 与台账现值，四项全部相等即输出 `[sentinel] OK` 并正常退出。因此"某天没有台账提交"是正常状态，不代表哨兵没跑；运行记录在 Actions 的本工作流页可查。
 - **数值滞后不判红，自动改**：台账值与实时回执不等时，改完在日志留一条 `::warning::台账曾滞后 key：原=X 实时=Y`。数值本身机器已判定，为它长期挂一盏红灯只会让人学会忽略红灯。
+- **`synced_at` 的语义**：记的是最近一次**业务值发生变化**的运行日期（UTC），不是最近一次哨兵运行的日期。业务值不变时该值保持原样。
 - **只有结构性故障判红**：缺回执文件、缺台账、区块标记或行名被改坏（机械改写会失准）、自动提交或推送失败。这类问题人必须看一眼。
 - **只告警**：`.ci/receipt/` 距上次提交超过 `STALE_DAYS`（现为 14 天）输出 `::warning::`。长期无 push 时回执本来就没有新内容可比，不该判红。
 - **自动写回**：权限 `contents: write`。用默认 `GITHUB_TOKEN` 提交不会触发新的工作流运行，提交信息另带 `[skip ci]` 作为第二重保险，因此不会与 `lean-build` 形成互相触发的循环；本工作流自身也只在定时与手动上触发，不在 push 上触发。
