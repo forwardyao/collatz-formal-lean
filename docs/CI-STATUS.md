@@ -12,7 +12,7 @@
 | build_exit | 0 | `.ci/receipt/receipt.txt` 的 `build=` |
 | test_exit | 0 | `.ci/receipt/receipt.txt` 的 `test=` |
 | sorry_count | 0 | `.ci/receipt/receipt.txt` 的 `sorry=` |
-| olean_count | 8 | `.ci/receipt/oleans.txt` 行数 |
+| olean_count | 9 | `.ci/receipt/oleans.txt` 行数 |
 | synced_at | 2026-12-24 | 哨兵本次运行日期（UTC） |
 <!-- CI-STATUS-END -->
 
