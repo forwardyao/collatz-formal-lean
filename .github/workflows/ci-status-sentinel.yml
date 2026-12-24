@@ -60,6 +60,17 @@ jobs:
           if ! grep -q 'CI-STATUS-BEGIN' "$LEDGER" || ! grep -q 'CI-STATUS-END' "$LEDGER"; then
             echo "台账缺区块标记 CI-STATUS-BEGIN／CI-STATUS-END，无法机械改写"; exit 1
           fi
+          same=1
+          for pair in "build_exit:$R_BUILD" "test_exit:$R_TEST" "sorry_count:$R_SORRY" "olean_count:$R_OLEAN"; do
+            k="${pair%%:*}"
+            r="${pair##*:}"
+            o="$(awk -F'|' -v k="$k" '$0 ~ ("^\\| *" k " *\\|") { v=$3; gsub(/^[ \t]+|[ \t]+$/, "", v); print v; exit }' "$LEDGER")"
+            if [ "$o" != "$r" ]; then same=0; fi
+          done
+          if [ "$same" -eq 1 ]; then
+            echo "[sentinel] OK 四项业务值未变，保留台账原 synced_at，不重写、不提交"
+            exit 0
+          fi
           awk -v b="$R_BUILD" -v t="$R_TEST" -v s="$R_SORRY" -v n="$R_OLEAN" -v d="$R_DATE" '
             BEGIN { v["build_exit"]=b; v["test_exit"]=t; v["sorry_count"]=s; v["olean_count"]=n; v["synced_at"]=d }
             /CI-STATUS-BEGIN/ { inb=1; print; next }
