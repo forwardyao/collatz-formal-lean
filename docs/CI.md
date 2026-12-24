@@ -1,0 +1,75 @@
+# CI 判据说明
+
+本文件拆解仓库内五条工作流的**触发条件、判据与回执位置**。
+本地构建与测试的常用命令见 [`README.md`](../README.md) 的"本地构建与测试"章节，此处不重复；`checks/` 目录的留证脚本定位见 [`checks/README.md`](../checks/README.md)。
+
+## 一、总览
+
+| 工作流文件 | 工作流名 | 触发条件 | 权限 | 判红条件（概要） |
+| --- | --- | --- | --- | --- |
+| `lean.yml` | `lean-build` | 任意 push、手动 | `contents: write` | build／test 退出码非 0；`sorry` 计数非 0；守卫哨兵缺失；公理审计异常 |
+| `probe.yml` | `probe-risk-markers` | push 且改动 `Collatz/**`、`tools/**` 或本工作流；手动 | `contents: read` | `tools/probe_gate.py` 判阈值超标（硬门：axiom／unsafe／native_decide 必须 0） |
+| `docs.yml` | `docs-module-map` | push 到 `main` 且改动 `Collatz/**`、`tools/**` 或本工作流；手动 | `contents: write` | `docs/MODULES.md` 为空或未生成；`py_compile` 或锚点自检失败 |
+| `docs-anchor-check.yml` | `docs-anchor-check` | push 形如 `x.y.z` 的 tag；手动 | `contents: read` | `docs/MODULES.md` 未覆盖全部 `.lean` 模块 |
+| `version-consistency.yml` | `version-consistency` | push 形如 `x.y.z` 的 tag；release 发布；手动 | `contents: read` | tag 名与 `lakefile.toml` 的 `version` 不一致；无法确定比对 tag |
+
+## 二、逐条判据拆解
+
+### 1. `lean.yml`（`lean-build`）
+
+一次运行拿全回执，靠的是两个设计：build／test 两步都设 `continue-on-error`，失败不中断后续检查；末步按真实退出码定结论。
+
+主要步骤：安装 elan（工具链以仓库 `lean-toolchain` 为准）→ 版本锚点（`lake --version`、`lean --version`）→ 类型检查 `lake build`（产出 `build.log`、`build.exit`）→ 产物诊断（olean 清单）→ 可执行自检（产出 `test.log`、`test.exit`，预期 3 条 ok 加 1 条梅森表）→ 登记真实 `sorry`（整行精确匹配、排除注释，产出 `sorry_list.txt`）→ 六项风险标记探底（**只打印不判红**）→ 汇总回执并把结论写进提交信息 → 判定。
+
+三道门禁：
+
+1. **判定门**：`build.exit` 与 `test.exit` 都必须含 `exit=0`，否则判红；随后 `sorry` 行数必须等于 0（阈值 0），非 0 判红。
+2. **`G6.62a` 守卫哨兵门**：`test.log` 必须同时出现 `GUARD H1 result=ok` 与 `GUARD H3 result=ok`，且不得出现 `result=FAIL`。这一条防的是"test 没真跑或跑空也报绿"。
+3. **`G6.63a` 公理审计门**：`test.log` 必须含有 `#print axioms` 的输出行（`depends on axioms`），出现 `sorryAx` 直接判红；依赖公理只允许白名单 `propext` 与 `Quot.sound`，出现白名单外公理判红。
+
+> 步骤条件差异（照源码记）：`G6.62a` 未加 `if: always()`，前序"判定"判红时它不会执行；`G6.63a` 加了 `if: always()`，判红时仍会执行并留证。
+
+### 2. `probe.yml`（`probe-risk-markers`）
+
+执行 `python3 tools/probe_gate.py`，结论写入 job summary，并上传 artifact `probe-receipt`。
+统计四类风险标记：**硬门**为 axiom、unsafe、native_decide，必须为 0；**软门**为 partial，应为 0，大于 0 只告警不判红。
+**阈值以 `tools/probe_gate.py` 为准**，本文件与 `probe.yml` 的注释只是说明，不作为判据出处。
+
+### 3. `docs.yml`（`docs-module-map`）
+
+读源码生成 `docs/MODULES.md` 与 README 的受管区块（AUTO-DOCS），产物非空校验 + `--check-anchors` 锚点自检通过后，若有变化就以 `github-actions[bot]` 身份自动提交回 `main`，提交信息为 `docs: auto-generate module map and README block`；push 被拒时先 rebase 再推。
+设有 `concurrency` 分组并 `cancel-in-progress`，同一时间只留最新一次运行。
+
+### 4. `docs-anchor-check.yml`（`docs-anchor-check`）
+
+打 tag 时执行 `tools/gen_modules.py --check-anchors`，`docs/MODULES.md` 若没覆盖全部 `.lean` 模块就判红，用来拦住"tag 指向一份覆盖不全的文档"。
+无论判红与否，都会在 job summary 输出本次 tag 可引用的文档锚点清单。
+
+> 观察项：该工作流的 `actions/checkout` 仍为 `@v4`，其余三条已升 `@v7`。属一致性待办，不影响当前判定。
+
+### 5. `version-consistency.yml`（`version-consistency`）
+
+断言**tag 名必须等于 `lakefile.toml` 的 `version`**。比对来源按优先级取：手动填的 `expected_tag` → 本次 release 的 tag → 本次 push 的 tag → 仓库最近一个 tag；四者都取不到则判红。
+由此发版流程固定为两步且顺序不可换：**先改 `lakefile.toml` 的 `version`，再打同名 tag**。手动运行时若版本已改但尚未打 tag，会判红——这是设计意图，不是误报。
+
+## 三、回执在哪里看
+
+| 位置 | 内容 |
+| --- | --- |
+| `.ci/last-status.md` | 每次运行的汇总回执，结论同时压成一行写进该次提交信息 |
+| `.ci/receipt/` | 逐份原始回执，便于无 artifact 接口时直接取原文 |
+| Actions → 选某次运行 → job summary | 同一次运行的可读摘要（probe 的计数表、tag 的锚点清单也写在这里） |
+
+已确认在位的回执文件：`build.exit`（正文 `exit=0`，blob `9200c2a7…`）、`test.exit`（正文 `exit=0`）、`build.log`、`test.log`、`oleans.txt`、`sorry_list.txt`（0 字节）。
+探针（probe）的结论只写进 job summary 并上传 artifact `probe-receipt`，`.ci/receipt/` 下**没有** `probe.txt`，去那个目录页找它会找不到。完整清单以目录页实际显示为准。
+
+## 四、判据现状（截至 2026-12-24）
+
+| 项 | 状态 | 依据 |
+| --- | --- | --- |
+| build／test 退出码 | **已验证为 0** | 直接读取 `build.exit`／`test.exit` 正文，两条均为 `exit=0` |
+| `sorry` 计数 | **已验证为 0** | `sorry_list.txt` 为 0 字节 |
+| olean 产物清单 | **文件在位** | `oleans.txt` 存在且非空；具体条数两处记录不一致，未逐条核读，以文件页正文为准 |
+| `version-consistency` 的 tag／release 自动触发 | **尚无真实自动回执** | 待下次发版（拟 `0.1.3`）自然验证 |
+| `probe` 判红分支 | **未做用例验证** | 造用例需改 `.lean` 源码，主动不做，等真实超标自然验证 |
+| Node.js 20 弃用告警 | **已消除** | `@v4` 时代的 Run #130 有告警，升 `@v7` 后 Run #131 无告警 |
