@@ -10,7 +10,7 @@
 | `lean.yml` | `lean-build` | 任意 push、手动 | `contents: write` | build／test 退出码非 0；`sorry` 计数非 0；守卫哨兵缺失；公理审计异常 |
 | `probe.yml` | `probe-risk-markers` | push 且改动 `Collatz/**`、`tools/**` 或本工作流；手动 | `contents: read` | `tools/probe_gate.py` 判阈值超标（硬门：axiom／unsafe／native_decide 必须 0） |
 | `docs.yml` | `docs-module-map` | push 到 `main` 且改动 `Collatz/**`、`tools/**` 或本工作流；手动 | `contents: write` | `docs/MODULES.md` 为空或未生成；`py_compile` 或锚点自检失败 |
-| `docs-anchor-check.yml` | `docs-anchor-check` | push 形如 `x.y.z` 的 tag；手动 | `contents: read` | `docs/MODULES.md` 未覆盖全部 `.lean` 模块 |
+| `docs-anchor-check.yml` | `docs-anchor-check` | push 形如 `x.y.z` 的 tag；release 发布；手动 | `contents: read` | `docs/MODULES.md` 未覆盖全部 `.lean` 模块 |
 | `version-consistency.yml` | `version-consistency` | push 形如 `x.y.z` 的 tag；release 发布；手动 | `contents: read` | tag 名与 `lakefile.toml` 的 `version` 不一致；无法确定比对 tag |
 
 ## 二、逐条判据拆解
@@ -42,10 +42,8 @@
 
 ### 4. `docs-anchor-check.yml`（`docs-anchor-check`）
 
-打 tag 时执行 `tools/gen_modules.py --check-anchors`，`docs/MODULES.md` 若没覆盖全部 `.lean` 模块就判红，用来拦住"tag 指向一份覆盖不全的文档"。
+打 tag 或发布 Release 时执行 `tools/gen_modules.py --check-anchors`，`docs/MODULES.md` 若没覆盖全部 `.lean` 模块就判红，用来拦住"tag 指向一份覆盖不全的文档"。
 无论判红与否，都会在 job summary 输出本次 tag 可引用的文档锚点清单。
-
-> 观察项：该工作流的 `actions/checkout` 仍为 `@v4`，其余三条已升 `@v7`。属一致性待办，不影响当前判定。
 
 ### 5. `version-consistency.yml`（`version-consistency`）
 
