@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 69bcfea2514d2b3adf41e6458f023ea7fd83abd5
-- run_id: 51489320111
+- commit: a6b6ea97f32260a93805a9558df645b713148b8b
+- run_id: 51489643912
 
 ## 版本锚点
 ~~~
@@ -32,15 +32,15 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/11] Built Collatz.Arith (247ms)
-✔ [3/11] Built Collatz.Basic (756ms)
-✔ [4/11] Built Collatz.R2Seg (1.0s)
-✔ [5/11] Built Collatz.R5Agg (1.0s)
-✔ [6/11] Built Collatz.R7Seg (1.3s)
-✔ [7/11] Built Collatz.R1Chain (1.5s)
-✔ [8/11] Built Collatz.RiseRun (1.3s)
-✔ [9/11] Built Collatz.Q4S2 (391ms)
-✔ [10/11] Built Collatz (199ms)
+✔ [2/11] Built Collatz.Arith (264ms)
+✔ [3/11] Built Collatz.Basic (904ms)
+✔ [4/11] Built Collatz.R5Agg (805ms)
+✔ [5/11] Built Collatz.R2Seg (1.4s)
+✔ [6/11] Built Collatz.R1Chain (1.9s)
+✔ [7/11] Built Collatz.R7Seg (1.9s)
+✔ [8/11] Built Collatz.RiseRun (1.0s)
+✔ [9/11] Built Collatz.Q4S2 (439ms)
+✔ [10/11] Built Collatz (189ms)
 Build completed successfully (11 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
