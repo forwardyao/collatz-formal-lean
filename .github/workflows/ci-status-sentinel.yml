@@ -1,0 +1,137 @@
+name: ci-status-sentinel
+
+# 台账哨兵：用 .ci/receipt/ 的实时回执自动重写 docs/CI-STATUS.md 的机器可读区块。
+# 触发：每日定时 + 手动（Actions → ci-status-sentinel → Run workflow）；不在 push 上触发。
+# 权限：contents: write（需要把同步结果提交回默认分支）。
+# 判红：缺回执文件／缺台账／区块标记或行名被改坏／提交或推送失败。
+# 只告警：台账原值与实时值不一致（自动改，不判红）；.ci/receipt/ 超过 STALE_DAYS 天未更新。
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  STALE_DAYS: 14
+  LEDGER: docs/CI-STATUS.md
+
+jobs:
+  sentinel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 读取实时回执
+        id: real
+        run: |
+          set -e
+          for f in .ci/receipt/receipt.txt .ci/receipt/oleans.txt; do
+            if [ ! -f "$f" ]; then echo "缺回执文件 $f"; exit 1; fi
+          done
+          cat .ci/receipt/receipt.txt
+          B=$(sed -n 's/.*build=\([^ ]*\).*/\1/p' .ci/receipt/receipt.txt | head -1)
+          T=$(sed -n 's/.*test=\([^ ]*\).*/\1/p' .ci/receipt/receipt.txt | head -1)
+          S=$(sed -n 's/.*sorry=\([^ ]*\).*/\1/p' .ci/receipt/receipt.txt | head -1)
+          N=$(wc -l < .ci/receipt/oleans.txt | tr -d ' ')
+          for v in "$B" "$T" "$S" "$N"; do
+            if [ -z "$v" ]; then echo "回执解析出空值，判红"; exit 1; fi
+          done
+          echo "build_exit=$B" >> "$GITHUB_OUTPUT"
+          echo "test_exit=$T" >> "$GITHUB_OUTPUT"
+          echo "sorry_count=$S" >> "$GITHUB_OUTPUT"
+          echo "olean_count=$N" >> "$GITHUB_OUTPUT"
+          echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: 按实时值重写台账区块
+        env:
+          R_BUILD: ${{ steps.real.outputs.build_exit }}
+          R_TEST: ${{ steps.real.outputs.test_exit }}
+          R_SORRY: ${{ steps.real.outputs.sorry_count }}
+          R_OLEAN: ${{ steps.real.outputs.olean_count }}
+          R_DATE: ${{ steps.real.outputs.today }}
+        run: |
+          set -e
+          if [ ! -f "$LEDGER" ]; then echo "缺台账 $LEDGER"; exit 1; fi
+          if ! grep -q 'CI-STATUS-BEGIN' "$LEDGER" || ! grep -q 'CI-STATUS-END' "$LEDGER"; then
+            echo "台账缺区块标记 CI-STATUS-BEGIN／CI-STATUS-END，无法机械改写"; exit 1
+          fi
+          awk -v b="$R_BUILD" -v t="$R_TEST" -v s="$R_SORRY" -v n="$R_OLEAN" -v d="$R_DATE" '
+            BEGIN { v["build_exit"]=b; v["test_exit"]=t; v["sorry_count"]=s; v["olean_count"]=n; v["synced_at"]=d }
+            /CI-STATUS-BEGIN/ { inb=1; print; next }
+            /CI-STATUS-END/   { inb=0; print; next }
+            inb && /^\| *[a-z_]+ *\|/ {
+              m = split($0, a, "|")
+              key = a[2]; gsub(/[ \t|]/, "", key)
+              if (key in v) { a[3] = " " v[key] " "; hit[key]=1 }
+              line = ""
+              for (i = 2; i <= m - 1; i++) line = line (i > 2 ? "|" : "") a[i]
+              print "|" line "|"
+              next
+            }
+            { print }
+            END {
+              split("build_exit test_exit sorry_count olean_count synced_at", keys, " ")
+              miss = 0
+              for (i = 1; i <= 5; i++) {
+                if (!(keys[i] in hit)) { print "[sentinel] FAIL 台账缺行 " keys[i] > "/dev/stderr"; miss = 1 }
+              }
+              if (miss) exit 1
+            }
+          ' "$LEDGER" > "$LEDGER.new"
+          for k in build_exit test_exit sorry_count olean_count synced_at; do
+            grep -q "^| ${k} |" "$LEDGER.new" || { echo "改写后校验失败：缺 ${k} 行"; exit 1; }
+          done
+          mv "$LEDGER.new" "$LEDGER"
+
+      - name: 报告差异并提交
+        env:
+          R_BUILD: ${{ steps.real.outputs.build_exit }}
+          R_TEST: ${{ steps.real.outputs.test_exit }}
+          R_SORRY: ${{ steps.real.outputs.sorry_count }}
+          R_OLEAN: ${{ steps.real.outputs.olean_count }}
+        run: |
+          set -e
+          git show "HEAD:${LEDGER}" > .ledger.head
+          valof() {
+            awk -F'|' -v k="$2" '$0 ~ ("^\\| *" k " *\\|") { v=$3; gsub(/^[ \t]+|[ \t]+$/, "", v); print v; exit }' "$1"
+          }
+          for pair in "build_exit:${R_BUILD}" "test_exit:${R_TEST}" "sorry_count:${R_SORRY}" "olean_count:${R_OLEAN}"; do
+            k="${pair%%:*}"; r="${pair##*:}"
+            o="$(valof .ledger.head "$k")"
+            if [ "$o" != "$r" ]; then
+              echo "::warning::台账曾滞后 ${k}：原=${o} 实时=${r}，已自动同步"
+            else
+              echo "[sentinel] OK ${k}=${r}"
+            fi
+          done
+          rm -f .ledger.head
+          if git diff --quiet -- "$LEDGER"; then
+            echo "台账已是实时值，无需提交"
+          else
+            git add "$LEDGER"
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "ci(status): auto-sync CI-STATUS ledger [skip ci]" \
+                       -m "由 ci-status-sentinel 自动生成：按 .ci/receipt/ 实时回执同步数值。"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "已提交台账同步（见本次运行日志中的 commit 号）"
+          fi
+
+      - name: 回执新鲜度告警（不判红）
+        run: |
+          TS=$(git log -1 --format=%ct -- .ci/receipt/receipt.txt)
+          if [ -z "$TS" ]; then
+            echo "::warning::无法取得 .ci/receipt/receipt.txt 的提交时间"
+            exit 0
+          fi
+          NOW=$(date +%s)
+          AGE=$(( (NOW - TS) / 86400 ))
+          echo "回执距今 ${AGE} 天"
+          if [ "$AGE" -gt "${STALE_DAYS}" ]; then
+            echo "::warning::.ci/receipt/ 已 ${AGE} 天未更新，超过 ${STALE_DAYS} 天阈值"
+          fi
