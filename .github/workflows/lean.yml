@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # G6.69：回执回写需要 rebase 能力，浅克隆（默认 1）拿不到共同祖先
+          fetch-depth: 0
 
       - name: 安装 elan
         run: |
@@ -167,12 +170,37 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f .ci/last-status.md .ci/receipt
-          if git diff --cached --quiet; then
-            echo "回执无变化，不提交"
-          else
-            git commit -m "ci: RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E [skip ci]"
-            git push
-          fi
+          # G6.69 回写加固：本仓另有 docs.yml 等自动回写件，远端分支可能在本次
+          # checkout 之后前移，裸推 git push 会被 non-fast-forward 拒（本步 Exit 1
+          # 的位置即在此，正文日志未取，故按多面候选一并加固）。
+          # 改为「显式 refspec + fetch + rebase + 最多三次重试」，并把退出码归零。
+          # 本步只写回执，判红火的「判定／G6.62a 哨兵／G6.63a 公理审计」三步不在本步，
+          # 且本步原已带 continue-on-error: true，故归零不削弱任何判据。
+          BR="${GITHUB_REF_NAME:-main}"
+          PUSH_OK=0
+          i=0
+          while [ "$i" -lt 3 ]; do
+            i=$((i + 1))
+            if git diff --cached --quiet; then
+              echo "回执无变化，不提交"
+              PUSH_OK=1
+              break
+            fi
+            if ! git commit -m "ci: RECEIPT build=$B test=$T sorry=$S leanVer=$V err=$E [skip ci]"; then
+              echo "[receipt] commit 失败（第 $i 次尝试），放弃回写"
+              break
+            fi
+            if git push origin "HEAD:$BR"; then
+              echo "[receipt] 回写成功（第 $i 次尝试）"
+              PUSH_OK=1
+              break
+            fi
+            echo "[receipt] push 被拒（第 $i 次尝试），fetch + rebase 后重试"
+            git fetch origin "$BR" || true
+            git rebase "origin/$BR" || { git rebase --abort || true; echo "[receipt] rebase 失败，放弃回写"; break; }
+          done
+          echo "[receipt] PUSH_OK=$PUSH_OK（未成功则本次回执以 lean-receipt artifact 为准）"
+          exit 0
 
       - name: 上传回执
         if: always()
