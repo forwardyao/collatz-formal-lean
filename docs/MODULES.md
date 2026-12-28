@@ -11,13 +11,13 @@
 | Basic | `Collatz/Basic.lean` | 379 | 27 | 9 | 0 | Collatz 形式化线 · 层级 L3 基础定义 |
 | Q4S2 | `Collatz/Q4S2.lean` | 147 | 2 | 0 | 0 | Collatz 形式化线 · Q4 合入：s=2 整类判据（c=1 / RiseRun 全刻画实例） |
 | R1Chain | `Collatz/R1Chain.lean` | 274 | 24 | 3 | 0 | Collatz 形式化线 · R1 陈述 v1.1（零外部依赖 · CI 修正版） |
-| R2M2 | `Collatz/R2M2.lean` | 181 | 8 | 0 | 0 | Collatz 形式化线 · M2 下降特例（靶点 s = 3, m ≡ 3 [mod 16]） |
+| R2M2 | `Collatz/R2M2.lean` | 189 | 8 | 0 | 0 | Collatz 形式化线 · M2 下降特例（靶点 s = 3, m ≡ 3 [mod 16]） |
 | R2Seg | `Collatz/R2Seg.lean` | 177 | 5 | 0 | 0 | Collatz 形式化线 · R2 段判据 v7（R4 攻坚 · 零外部依赖） |
 | R5Agg | `Collatz/R5Agg.lean` | 126 | 10 | 1 | 0 | （源码未写模块注释） |
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 | （源码未写模块注释） |
 | RiseRun | `Collatz/RiseRun.lean` | 428 | 31 | 2 | 0 | Collatz 形式化线 · 层 L3 主定理陈述 |
 | Test | `Collatz/Test.lean` | 90 | 0 | 11 | 0 | （源码未写模块注释） |
-| Collatz | `Collatz.lean` | 14 | 0 | 0 | 0 | （源码未写模块注释） |
+| Collatz | `Collatz.lean` | 15 | 0 | 0 | 0 | （源码未写模块注释） |
 
 ---
 
@@ -49,7 +49,7 @@
 
 **定义 / 缩写（3）**：`A`、`Aiter`、`IsEven`
 
-## R2M2（`Collatz/R2M2.lean`，181 行）
+## R2M2（`Collatz/R2M2.lean`，189 行）
 
 > Collatz 形式化线 · M2 下降特例（靶点 s = 3, m ≡ 3 [mod 16]）
 
@@ -83,7 +83,7 @@
 
 **定义 / 缩写（11）**：`rr`、`oddsUpTo`、`oddPart`、`cf`、`badH1`、`badH2`、`badH3`、`mersenneRows`、`step`、`everHitOne`、`findCounter`
 
-## Collatz（`Collatz.lean`，14 行）
+## Collatz（`Collatz.lean`，15 行）
 
 （本文件未检出声明）
 

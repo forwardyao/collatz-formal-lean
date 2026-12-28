@@ -54,13 +54,13 @@ version differ. A `v` prefix counts as a difference.
 | Basic | `Collatz/Basic.lean` | 379 | 27 | 9 | 0 |
 | Q4S2 | `Collatz/Q4S2.lean` | 147 | 2 | 0 | 0 |
 | R1Chain | `Collatz/R1Chain.lean` | 274 | 24 | 3 | 0 |
-| R2M2 | `Collatz/R2M2.lean` | 181 | 8 | 0 | 0 |
+| R2M2 | `Collatz/R2M2.lean` | 189 | 8 | 0 | 0 |
 | R2Seg | `Collatz/R2Seg.lean` | 177 | 5 | 0 | 0 |
 | R5Agg | `Collatz/R5Agg.lean` | 126 | 10 | 1 | 0 |
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 |
 | RiseRun | `Collatz/RiseRun.lean` | 428 | 31 | 2 | 0 |
 | Test | `Collatz/Test.lean` | 90 | 0 | 11 | 0 |
-| Collatz | `Collatz.lean` | 14 | 0 | 0 | 0 |
+| Collatz | `Collatz.lean` | 15 | 0 | 0 | 0 |
 
 完整的模块地图（含全部定理名与模块自述）见 [`docs/MODULES.md`](docs/MODULES.md)。
 
