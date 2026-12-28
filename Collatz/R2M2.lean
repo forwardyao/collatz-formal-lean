@@ -23,7 +23,7 @@ namespace Collatz
 theorem Titer_add (a b n : Nat) :
     Titer (a + b) n = Titer b (Titer a n) := by
   induction b with
-  | zero => rw [Nat.add_zero]
+  | zero => rw [Nat.add_zero]; rfl
   | succ k ih =>
       rw [Nat.add_succ, Titer_succ, ih, Titer_succ]
 
@@ -37,11 +37,11 @@ theorem Titer_pow_two_mul :
   induction k with
   | zero =>
       intro d
-      rw [Nat.pow_zero, Nat.one_mul]
+      rw [Nat.pow_zero, Nat.one_mul]; rfl
   | succ k ih =>
       intro d
       have hexp : 2 ^ (k + 1) * d = 2 ^ k * (2 * d) := by
-        rw [Nat.pow_succ]; omega
+        rw [Nat.pow_succ, Nat.mul_assoc]
       rw [hexp, Titer_succ, ih]
       have heven : (2 * d) % 2 = 0 := by omega
       have hT : T (2 * d) = d := by
@@ -84,13 +84,15 @@ theorem v2_pow_two_mul {k q : Nat} (hq : 1 ≤ q) :
   induction k with
   | zero => rw [Nat.pow_zero, Nat.one_mul, Nat.zero_add]
   | succ k ih =>
+      have h1 : 1 ≤ 2 ^ k := one_le_pow_two k
       have hp : 1 ≤ 2 ^ k * q := by
-        have h1 : 1 ≤ 2 ^ k := one_le_pow_two k
-        omega
+        have h := nat_mul_le_mul_left (t := 2 ^ k) hq
+        rw [Nat.mul_one] at h
+        exact Nat.le_trans h1 h
       have hexp : 2 ^ (k + 1) * q = 2 * (2 ^ k * q) := by
-        rw [Nat.pow_succ]; omega
+        rw [Nat.pow_succ, Nat.mul_comm (2 ^ k) 2, Nat.mul_assoc]
       rw [hexp, v2_two_mul hp, ih]
-      omega
+      exact Nat.add_right_comm k (v2 q) 1
 
 /-! ### 靶点上的 vseg 下界 -/
 
@@ -107,7 +109,7 @@ theorem m2_vseg_ge_four {m : Nat} (hm16 : m % 16 = 3) :
   have hq1 : 1 ≤ 27 * q + 5 := by omega
   rw [hq, hcalc, show (16 : Nat) = 2 ^ 4 from rfl,
       v2_pow_two_mul hq1]
-  omega
+  exact Nat.le_add_right 4 (v2 (27 * q + 5))
 
 /-! ### M2 主件（陈述已冻结，先立后证） -/
 
@@ -128,13 +130,15 @@ theorem m2_descend_s3
   have hm : IsOdd m := hd.2
   have hv : 4 ≤ vseg 3 m := m2_vseg_ge_four hm16
   have hm3 : 3 ≤ m := by omega
-  -- 幂常量显式落地，便于 omega 把 27 / 8 / 128 当数处理
+  -- 幂常量显式落地，便于 omega 把 27 / 8 当数处理
   have p3 : (3 : Nat) ^ 3 = 27 := by decide
   have p8 : (2 : Nat) ^ 3 = 8 := by decide
-  have p7 : (2 : Nat) ^ 7 = 128 := by decide
-  -- Decomp 给出 n = 2^3 * m − 1
-  have hn : n = 8 * m - 1 := by
-    rw [← p8]; omega
+  -- Decomp 给出 n + 1 = 2^3 * m，先把 2^3 落成 8 再交给 omega
+  have hdn : n + 1 = 8 * m := by
+    have h := hd.1
+    rw [show ((2 : Nat) ^ 3) = 8 from rfl] at h
+    exact h
+  have hn : n = 8 * m - 1 := by omega
   -- 段末值（在册 R7 末段件）
   have h2s : Titer (2 * 3) n = 27 * m - 1 := by
     rw [← p3]; exact r7_Titer_seg_closed_end hd hs
@@ -154,20 +158,24 @@ theorem m2_descend_s3
   -- 合成完整周期
   have hfull : Titer (2 * 3 + vseg 3 m) n = Dseg 3 m := by
     rw [Titer_add, h2s, hdown]
-  -- 判据左端：m * (2^(3+v) − 27) ≥ 101 m
-  have hge7 : 2 ^ (3 + vseg 3 m) ≥ 128 := by
-    have h := pow_two_le_pow_two (by omega : 7 ≤ 3 + vseg 3 m)
-    rw [← p7] at h; exact h
-  have hkey : 2 ^ (3 + vseg 3 m) - 27 ≥ 101 := by omega
-  have hlhs : m * 101 ≤ m * (2 ^ (3 + vseg 3 m) - 27) :=
-    nat_mul_le_mul_left (t := m) hkey
-  -- 判据右端：2^v − 1 ≤ 27 m − 2
+  -- 判据左端：2^(3+v) ≥ 128，故 2^(3+v) − 27 ≥ 101
+  have hge7 : 128 ≤ 2 ^ (3 + vseg 3 m) :=
+    Nat.le_trans (show 128 ≤ 2 ^ 7 from by decide)
+      (pow_two_le_pow_two (by omega : 7 ≤ 3 + vseg 3 m))
+  have hkey : 2 ^ (3 + vseg 3 m) - 27 ≥ 101 :=
+    Nat.sub_le_sub_right hge7 27
+  have hlhs : 101 * m ≤ m * (2 ^ (3 + vseg 3 m) - 27) := by
+    rw [Nat.mul_comm 101 m]
+    exact nat_mul_le_mul_left (t := m) hkey
+  -- 判据右端：2^v − 1 ≤ 27 m − 2 < 101 m
   have h2v : 2 ^ vseg 3 m ≤ 27 * m - 1 := by
     have h := nat_mul_le_mul_left (t := 2 ^ vseg 3 m) hD1
     rw [Nat.mul_one, ← hmul] at h; exact h
+  have hlt2 : 2 ^ vseg 3 m - 1 < 101 * m := by omega
+  -- 两端用传递性夹住：此处目标含 m · (非常量)，不能交给 omega
   have hgoal :
-      m * (2 ^ (3 + vseg 3 m) - 27) > 2 ^ vseg 3 m - 1 := by
-    omega
+      m * (2 ^ (3 + vseg 3 m) - 27) > 2 ^ vseg 3 m - 1 :=
+    Nat.lt_of_lt_of_le hlt2 hlhs
   -- 换回 3^3 形态以消费在册判据
   have hgoal' :
       m * (2 ^ (3 + vseg 3 m) - 3 ^ 3) > 2 ^ vseg 3 m - 1 := by
