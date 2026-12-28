@@ -3,7 +3,7 @@
 > 本文件由 CI 自动生成（`.github/workflows/docs.yml`），请勿手工编辑。
 > 单一事实来源是 `.lean` 源码：新增模块、改名或增删声明后，CI 会重新生成本文件。
 
-共 10 个模块，定理/引理 107 条、定义 26 条、结构/归纳类型 0 条。
+共 11 个模块，定理/引理 115 条、定义 26 条、结构/归纳类型 0 条。
 
 | 模块 | 文件 | 行数 | 定理 | 定义 | 结构 | 自述 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | Basic | `Collatz/Basic.lean` | 379 | 27 | 9 | 0 | Collatz 形式化线 · 层级 L3 基础定义 |
 | Q4S2 | `Collatz/Q4S2.lean` | 147 | 2 | 0 | 0 | Collatz 形式化线 · Q4 合入：s=2 整类判据（c=1 / RiseRun 全刻画实例） |
 | R1Chain | `Collatz/R1Chain.lean` | 274 | 24 | 3 | 0 | Collatz 形式化线 · R1 陈述 v1.1（零外部依赖 · CI 修正版） |
+| R2M2 | `Collatz/R2M2.lean` | 181 | 8 | 0 | 0 | Collatz 形式化线 · M2 下降特例（靶点 s = 3, m ≡ 3 [mod 16]） |
 | R2Seg | `Collatz/R2Seg.lean` | 177 | 5 | 0 | 0 | Collatz 形式化线 · R2 段判据 v7（R4 攻坚 · 零外部依赖） |
 | R5Agg | `Collatz/R5Agg.lean` | 126 | 10 | 1 | 0 | （源码未写模块注释） |
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 | （源码未写模块注释） |
@@ -47,6 +48,12 @@
 **定理 / 引理（24）**：`one_le_pow_two`、`one_le_pow_three`、`pow_two_pos`、`pow_three_pos`、`pow_two_eq_two_mul`、`isEven_mul`、`isEven_pow_two`、`isOdd_mul`、`isOdd_pow_three`、`isOdd_of_isEven_sub_one`、`isEven_of_isOdd_sub_one`、`A_two_mul_sub_one`、`A_chain_step`、`chain_formula`、`chain_odd`、`chain_end_even`、`v2_zero`、`v2_pos_of_isEven`、`v2_eq_zero_iff`、`sub_one_mod_four`、`v2_eq_one_iff_mod_four`、`three_pow_mod_four`、`three_pow_mul_mod_four`、`r1_v2`
 
 **定义 / 缩写（3）**：`A`、`Aiter`、`IsEven`
+
+## R2M2（`Collatz/R2M2.lean`，181 行）
+
+> Collatz 形式化线 · M2 下降特例（靶点 s = 3, m ≡ 3 [mod 16]）
+
+**定理 / 引理（8）**：`Titer_add`、`Titer_pow_two_mul`、`nat_mul_le_mul_left`、`pow_two_le_pow_two`、`v2_two_mul`、`v2_pow_two_mul`、`m2_vseg_ge_four`、`m2_descend_s3`
 
 ## R2Seg（`Collatz/R2Seg.lean`，177 行）
 
