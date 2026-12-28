@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: d07a31ae8163a736f03357732f82a35cf71480ea
-- run_id: 52255189452
+- commit: e2798509b8dc6a5d59080446b814206a984801fb
+- run_id: 52275981342
 
 ## 版本锚点
 ~~~
@@ -10,15 +10,17 @@ Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d
 ~~~
 ## 退出码（0 为通过）
 ~~~
-exit=1
+exit=0
 exit=0
 ~~~
 ## olean 产物清单
 ~~~
+.lake/build/lib/lean/Collatz.olean
 .lake/build/lib/lean/Collatz/Arith.olean
 .lake/build/lib/lean/Collatz/Basic.olean
 .lake/build/lib/lean/Collatz/Q4S2.olean
 .lake/build/lib/lean/Collatz/R1Chain.olean
+.lake/build/lib/lean/Collatz/R2M2.olean
 .lake/build/lib/lean/Collatz/R2Seg.olean
 .lake/build/lib/lean/Collatz/R5Agg.olean
 .lake/build/lib/lean/Collatz/R7Seg.olean
@@ -26,57 +28,26 @@ exit=0
 ~~~
 ## build.log 中的 error 行（最多 30 条）
 ~~~
-11:error: Collatz/R2M2.lean:26:9: unsolved goals
-15:error: Collatz/R2M2.lean:38:9: unsolved goals
-19:error: Collatz/R2M2.lean:44:27: omega could not prove the goal:
-31:error: Collatz/R2M2.lean:89:8: omega could not prove the goal:
-43:error: Collatz/R2M2.lean:91:27: omega could not prove the goal:
-58:error: Collatz/R2M2.lean:137:15: omega could not prove the goal:
-69:error: Collatz/R2M2.lean:160:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-97:error: build failed
 ~~~
 ## build.log 尾部 40 行
 ~~~
-error: Collatz/R2M2.lean:137:15: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 0
-  b ≥ 4
-  a ≥ 0
-  a ≥ 0
-  128*a - c ≥ -22
-where
- a := ↑m / 16
- b := ↑(vseg 3 m)
- c := ↑n
-error: Collatz/R2M2.lean:160:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  128
-in the target expression
-  2 ^ 7 ≤ 2 ^ (3 + vseg 3 m)
+info: collatz: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/12] Built Collatz.Arith (227ms)
+✔ [3/12] Built Collatz.Basic (609ms)
+✔ [4/12] Built Collatz.R5Agg (717ms)
+✔ [5/12] Built Collatz.R2Seg (1.0s)
+✔ [6/12] Built Collatz.R7Seg (1.2s)
+✔ [7/12] Built Collatz.R1Chain (1.3s)
+⚠ [8/12] Built Collatz.R2M2 (497ms)
+warning: Collatz/R2M2.lean:49:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
-n m : Nat
-hd : Decomp n 3 m
-hm16 : m % 16 = 3
-hs : 1 ≤ 3
-hm : IsOdd m
-hv : 4 ≤ vseg 3 m
-hm3 : 3 ≤ m
-p3 : 3 ^ 3 = 27
-p8 : 2 ^ 3 = 8
-p7 : 2 ^ 7 = 128
-hn : n = 8 * m - 1
-h2s : Titer (2 * 3) n = 27 * m - 1
-hmul : 27 * m - 1 = 2 ^ vseg 3 m * Dseg 3 m
-hpos : 1 ≤ 27 * m - 1
-hD1 : 1 ≤ Dseg 3 m
-hdown : Titer (vseg 3 m) (27 * m - 1) = Dseg 3 m
-hfull : Titer (2 * 3 + vseg 3 m) n = Dseg 3 m
-h : 2 ^ 7 ≤ 2 ^ (3 + vseg 3 m)
-⊢ 2 ^ (3 + vseg 3 m) ≥ 128
-✔ [9/12] Built Collatz.RiseRun (2.9s)
-✔ [10/12] Built Collatz.Q4S2 (476ms)
-Some required targets logged failures:
-- Collatz.R2M2
-error: build failed
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9/12] Built Collatz.RiseRun (1.3s)
+✔ [10/12] Built Collatz.Q4S2 (314ms)
+✔ [11/12] Built Collatz (163ms)
+Build completed successfully (12 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
 ~~~

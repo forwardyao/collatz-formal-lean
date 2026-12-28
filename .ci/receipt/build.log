@@ -1,97 +1,17 @@
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/12] Built Collatz.Arith (266ms)
-✔ [3/12] Built Collatz.Basic (954ms)
-✔ [4/12] Built Collatz.R5Agg (876ms)
-✔ [5/12] Built Collatz.R1Chain (2.1s)
-✔ [6/12] Built Collatz.R2Seg (1.2s)
-✔ [7/12] Built Collatz.R7Seg (2.4s)
-✖ [8/12] Building Collatz.R2M2 (519ms)
-trace: .> LEAN_PATH=/home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /home/runner/work/collatz-formal-lean/collatz-formal-lean/Collatz/R2M2.lean -o /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R2M2.olean -i /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/lib/lean/Collatz/R2M2.ilean -c /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R2M2.c --setup /home/runner/work/collatz-formal-lean/collatz-formal-lean/.lake/build/ir/Collatz/R2M2.setup.json --json
-error: Collatz/R2M2.lean:26:9: unsolved goals
-case zero
-a n : Nat
-⊢ Titer a n = Titer 0 (Titer a n)
-error: Collatz/R2M2.lean:38:9: unsolved goals
-case zero
-d : Nat
-⊢ Titer 0 d = d
-error: Collatz/R2M2.lean:44:27: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  b ≥ 0
-  a ≥ 0
-  a - b ≥ 1
-where
- a := ↑(2 ^ k) * ↑(2 * d)
- b := ↑(2 ^ k * 2) * ↑d
+✔ [2/12] Built Collatz.Arith (227ms)
+✔ [3/12] Built Collatz.Basic (609ms)
+✔ [4/12] Built Collatz.R5Agg (717ms)
+✔ [5/12] Built Collatz.R2Seg (1.0s)
+✔ [6/12] Built Collatz.R7Seg (1.2s)
+✔ [7/12] Built Collatz.R1Chain (1.3s)
+⚠ [8/12] Built Collatz.R2M2 (497ms)
 warning: Collatz/R2M2.lean:49:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-error: Collatz/R2M2.lean:89:8: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  d ≥ 1
-  c ≥ 0
-  b ≥ 0
-  b + c ≥ 0
-  a ≥ 1
-where
- a := ↑q
- b := ↑k
- c := ↑(v2 q)
- d := ↑2 ^ k
-error: Collatz/R2M2.lean:91:27: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  e ≥ 0
-  d ≥ 1
-  2*d - e ≥ 1
-  c ≥ 0
-  b ≥ 0
-  b + c ≥ 0
-  a ≥ 1
-where
- a := ↑q
- b := ↑k
- c := ↑(v2 q)
- d := ↑(2 ^ k) * ↑q
- e := ↑(2 ^ k * 2) * ↑q
-error: Collatz/R2M2.lean:137:15: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 0
-  b ≥ 4
-  a ≥ 0
-  a ≥ 0
-  128*a - c ≥ -22
-where
- a := ↑m / 16
- b := ↑(vseg 3 m)
- c := ↑n
-error: Collatz/R2M2.lean:160:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  128
-in the target expression
-  2 ^ 7 ≤ 2 ^ (3 + vseg 3 m)
-
-n m : Nat
-hd : Decomp n 3 m
-hm16 : m % 16 = 3
-hs : 1 ≤ 3
-hm : IsOdd m
-hv : 4 ≤ vseg 3 m
-hm3 : 3 ≤ m
-p3 : 3 ^ 3 = 27
-p8 : 2 ^ 3 = 8
-p7 : 2 ^ 7 = 128
-hn : n = 8 * m - 1
-h2s : Titer (2 * 3) n = 27 * m - 1
-hmul : 27 * m - 1 = 2 ^ vseg 3 m * Dseg 3 m
-hpos : 1 ≤ 27 * m - 1
-hD1 : 1 ≤ Dseg 3 m
-hdown : Titer (vseg 3 m) (27 * m - 1) = Dseg 3 m
-hfull : Titer (2 * 3 + vseg 3 m) n = Dseg 3 m
-h : 2 ^ 7 ≤ 2 ^ (3 + vseg 3 m)
-⊢ 2 ^ (3 + vseg 3 m) ≥ 128
-✔ [9/12] Built Collatz.RiseRun (2.9s)
-✔ [10/12] Built Collatz.Q4S2 (476ms)
-Some required targets logged failures:
-- Collatz.R2M2
-error: build failed
+✔ [9/12] Built Collatz.RiseRun (1.3s)
+✔ [10/12] Built Collatz.Q4S2 (314ms)
+✔ [11/12] Built Collatz (163ms)
+Build completed successfully (12 jobs).
