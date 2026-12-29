@@ -286,3 +286,61 @@ jobs:
             exit 1
           fi
           echo "[G6.63a] OK axiom audit passed lines=$N"
+          
+      - name: R14 回执落地兜底（写回 .ci/ 并校验推送）
+        if: always()
+        run: |
+          set +e
+          mkdir -p .ci/receipt
+          for f in build.log test.log oleans.txt version.txt sorry_list.txt build.exit test.exit; do
+            if [ -f "$f" ]; then cp -f "$f" ".ci/receipt/$f"; fi
+          done
+          git fetch origin main -q
+          OLD=$(git rev-parse origin/main:.ci/receipt/build.log 2>/dev/null || echo none)
+          git -c user.name="lean-ci" -c user.email="ci@local" add .ci/receipt/
+          if git diff --cached --quiet; then
+            echo "[回执落地] 本次 .ci/receipt/ 内容无变化，检查是否存在未推送的提交"
+          else
+            git -c user.name="lean-ci" -c user.email="ci@local" commit -q -m "ci: refresh .ci receipts for R14 [skip ci]"
+            echo "[回执落地] 已在本地生成回执提交"
+          fi
+          BEHIND=$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 1)
+          if [ "$BEHIND" != "0" ]; then
+            echo "[回执落地] 本地落后 origin/main（$BEHIND 个提交），先 rebase"
+            git -c user.name="lean-ci" -c user.email="ci@local" pull --rebase origin main
+          fi
+          AHEAD=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+          PUSH_RC=0
+          if [ "$AHEAD" != "0" ]; then
+            git push origin HEAD:main
+            PUSH_RC=$?
+            if [ "$PUSH_RC" != "0" ]; then
+              echo "[回执落地] 首次推送失败（PUSH_RC=$PUSH_RC），rebase 后重试一次"
+              git -c user.name="lean-ci" -c user.email="ci@local" pull --rebase origin main
+              git push origin HEAD:main
+              PUSH_RC=$?
+            fi
+          else
+            echo "[回执落地] 本地与 origin/main 一致，本次无需推送"
+          fi
+          git fetch origin main -q
+          HEAD_SHA=$(git rev-parse HEAD 2>/dev/null)
+          REMOTE_SHA=$(git rev-parse origin/main 2>/dev/null)
+          NEW=$(git rev-parse origin/main:.ci/receipt/build.log 2>/dev/null || echo none)
+          echo "[回执落地] BLOB_OLD=$OLD"
+          echo "[回执落地] BLOB_NEW=$NEW"
+          echo "[回执落地] HEAD=$HEAD_SHA"
+          echo "[回执落地] REMOTE=$REMOTE_SHA"
+          echo "[回执落地] PUSH_RC=$PUSH_RC"
+          if [ "$PUSH_RC" != "0" ]; then
+            echo "::error::回执未落到 main（PUSH_RC=$PUSH_RC）。构建结论仍有效，但仓库 .ci/receipt/ 未更新，R14 的 B 侧取证仍拿不到新鲜日志。"
+            exit 1
+          fi
+          if [ "$HEAD_SHA" != "$REMOTE_SHA" ]; then
+            echo "::error::推送返回 0，但远端 main 与本次 HEAD 不一致（HEAD=$HEAD_SHA REMOTE=$REMOTE_SHA），回执未确认落地。"
+            exit 1
+          fi
+          if [ "$OLD" != "none" ] && [ "$OLD" = "$NEW" ]; then
+            echo "::warning::本次 build.log 内容与上一版相同（指纹未变）。若上一版含 if_pos 告警，说明替换未在编译器侧生效。"
+          fi
+          echo "[回执落地] OK：远端 main 已确认含本次回执状态，build.log 指纹 $OLD -> $NEW"
