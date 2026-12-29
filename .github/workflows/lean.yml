@@ -340,7 +340,9 @@ jobs:
             echo "::error::推送返回 0，但远端 main 与本次 HEAD 不一致（HEAD=$HEAD_SHA REMOTE=$REMOTE_SHA），回执未确认落地。"
             exit 1
           fi
-          if [ "$OLD" != "none" ] && [ "$OLD" = "$NEW" ]; then
-            echo "::warning::本次 build.log 内容与上一版相同（指纹未变）。若上一版含 if_pos 告警，说明替换未在编译器侧生效。"
+          if [ -f .ci/receipt/build.log ] && grep -qiE "warning|if_pos" .ci/receipt/build.log; then
+            echo "::error::本次 build.log 含告警（命中 warning 或 if_pos），零告警闸门不通过。命中行如下。"
+            grep -niE "warning|if_pos" .ci/receipt/build.log | head -20
+            exit 1
           fi
           echo "[回执落地] OK：远端 main 已确认含本次回执状态，build.log 指纹 $OLD -> $NEW"
