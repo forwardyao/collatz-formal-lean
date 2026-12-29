@@ -46,7 +46,7 @@ theorem Titer_pow_two_mul :
       have heven : (2 * d) % 2 = 0 := by omega
       have hT : T (2 * d) = d := by
         unfold T
-        rw [if_pos heven]
+        rw [ite_eq_left heven]
         exact Nat.mul_div_cancel_left d (by omega : 0 < 2)
       rw [hT]
 
