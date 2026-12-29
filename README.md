@@ -55,6 +55,7 @@ version differ. A `v` prefix counts as a difference.
 | Q4S2 | `Collatz/Q4S2.lean` | 147 | 2 | 0 | 0 |
 | R1Chain | `Collatz/R1Chain.lean` | 274 | 24 | 3 | 0 |
 | R2M2 | `Collatz/R2M2.lean` | 189 | 8 | 0 | 0 |
+| R2M4 | `Collatz/R2M4.lean` | 34 | 2 | 1 | 0 |
 | R2Seg | `Collatz/R2Seg.lean` | 177 | 5 | 0 | 0 |
 | R5Agg | `Collatz/R5Agg.lean` | 126 | 10 | 1 | 0 |
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 |
