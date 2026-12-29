@@ -12,8 +12,8 @@
 | build_exit | 0 | `.ci/receipt/receipt.txt` 的 `build=` |
 | test_exit | 0 | `.ci/receipt/receipt.txt` 的 `test=` |
 | sorry_count | 0 | `.ci/receipt/receipt.txt` 的 `sorry=` |
-| olean_count | 10 | `.ci/receipt/oleans.txt` 行数 |
-| synced_at | 2026-12-28 | 最近一次业务值变化的运行日期（UTC） |
+| olean_count | 11 | `.ci/receipt/oleans.txt` 行数 |
+| synced_at | 2026-12-29 | 最近一次业务值变化的运行日期（UTC） |
 <!-- CI-STATUS-END -->
 
 区块标记 `CI-STATUS-BEGIN`／`CI-STATUS-END` 和上表五个行名（`build_exit`、`test_exit`、`sorry_count`、`olean_count`、`synced_at`）是哨兵的机械解析依据：**不要改名、不要增删行、不要把单元格拆成多行**。
