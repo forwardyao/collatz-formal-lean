@@ -61,7 +61,7 @@ version differ. A `v` prefix counts as a difference.
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 |
 | RiseRun | `Collatz/RiseRun.lean` | 428 | 31 | 2 | 0 |
 | Test | `Collatz/Test.lean` | 90 | 0 | 11 | 0 |
-| Collatz | `Collatz.lean` | 15 | 0 | 0 | 0 |
+| Collatz | `Collatz.lean` | 16 | 0 | 0 | 0 |
 
 完整的模块地图（含全部定理名与模块自述）见 [`docs/MODULES.md`](docs/MODULES.md)。
 

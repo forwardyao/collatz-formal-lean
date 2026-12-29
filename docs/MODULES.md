@@ -18,7 +18,7 @@
 | R7Seg | `Collatz/R7Seg.lean` | 179 | 2 | 0 | 0 | （源码未写模块注释） |
 | RiseRun | `Collatz/RiseRun.lean` | 428 | 31 | 2 | 0 | Collatz 形式化线 · 层 L3 主定理陈述 |
 | Test | `Collatz/Test.lean` | 90 | 0 | 11 | 0 | （源码未写模块注释） |
-| Collatz | `Collatz.lean` | 15 | 0 | 0 | 0 | （源码未写模块注释） |
+| Collatz | `Collatz.lean` | 16 | 0 | 0 | 0 | （源码未写模块注释） |
 
 ---
 
@@ -92,7 +92,7 @@
 
 **定义 / 缩写（11）**：`rr`、`oddsUpTo`、`oddPart`、`cf`、`badH1`、`badH2`、`badH3`、`mersenneRows`、`step`、`everHitOne`、`findCounter`
 
-## Collatz（`Collatz.lean`，15 行）
+## Collatz（`Collatz.lean`，16 行）
 
 （本文件未检出声明）
 
