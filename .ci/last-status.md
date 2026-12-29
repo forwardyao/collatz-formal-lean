@@ -1,7 +1,7 @@
 # lean-build 回执（自动回写）
 
-- commit: 795b7c5c08c9a001ddcb235c2685ab66186579db
-- run_id: 52480277112
+- commit: e7aff8ea0488c2b2ccd7bd53ec75c1ec9c9c1f58
+- run_id: 52505852908
 
 ## 版本锚点
 ~~~
@@ -34,21 +34,17 @@ exit=0
 ~~~
 info: collatz: no previous manifest, creating one from scratch
 info: toolchain not updated; already up-to-date
-✔ [2/13] Built Collatz.Arith (225ms)
-✔ [3/13] Built Collatz.Basic (657ms)
-✔ [4/13] Built Collatz.R2Seg (747ms)
-✔ [5/13] Built Collatz.R5Agg (742ms)
-✔ [6/13] Built Collatz.R7Seg (1.5s)
-✔ [7/13] Built Collatz.R1Chain (1.1s)
-✔ [8/13] Built Collatz.RiseRun (1.0s)
-⚠ [9/13] Built Collatz.R2M2 (473ms)
-warning: Collatz/R2M2.lean:49:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
-
-Hint: Replace the deprecated name:
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-✔ [10/13] Built Collatz.R2M4 (202ms)
-✔ [11/13] Built Collatz.Q4S2 (354ms)
-✔ [12/13] Built Collatz (175ms)
+✔ [2/13] Built Collatz.Arith (325ms)
+✔ [3/13] Built Collatz.Basic (1.0s)
+✔ [4/13] Built Collatz.R5Agg (773ms)
+✔ [5/13] Built Collatz.R2Seg (1.8s)
+✔ [6/13] Built Collatz.R7Seg (2.6s)
+✔ [7/13] Built Collatz.R1Chain (2.2s)
+✔ [8/13] Built Collatz.RiseRun (3.2s)
+✔ [9/13] Built Collatz.R2M2 (742ms)
+✔ [10/13] Built Collatz.R2M4 (280ms)
+✔ [11/13] Built Collatz.Q4S2 (556ms)
+✔ [12/13] Built Collatz (226ms)
 Build completed successfully (13 jobs).
 ~~~
 ## test.log 中的 error 行（最多 30 条）
